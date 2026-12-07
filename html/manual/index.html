@@ -17,7 +17,7 @@
     <main class="index article-body">
 <h1>デジタルドア ユーザーマニュアル</h1>
 <p>このマニュアルは、ソフトウェアのコードから自動で生成しています。対象は、事業所のサーバーを運用する管理者、受付の担当者、鍵を使う利用者、保守の担当者です。</p>
-<p>生成日: 2026-11-20</p>
+<p>生成日: 2026-12-07</p>
 <h2>事業所サーバー</h2>
 <p>事業所サーバー — 一つの事業所(建物)の扉と鍵を運用する常駐サービス。</p>
 <p>構成ファイル(site.toml)を読み、扉ごとのコントローラ(door)と鍵の台帳(entrance)を一つのプロセスで動かし、
@@ -58,12 +58,12 @@ max_hours = 24
 [[token]]
 name = &quot;管理者&quot;
 role = &quot;管理者&quot;
-token_sha256 = &quot;fa3e67377b8c4e290ebce238f7b1d37ee9c7ba280d45f15ac625f1fd540b30d6&quot;
+token_sha256 = &quot;528d7dce9e6106fe576c05677b8ce82f1db4074f730014bbc09c210a218d8eba&quot;
 
 [[token]]
 name = &quot;受付&quot;
 role = &quot;受付&quot;
-token_sha256 = &quot;d33dca9eaebad847c7fe9ae3cd81c5325ab5866c793eae29a5e4c5ef3ad47d20&quot;
+token_sha256 = &quot;6e2ffe56e964bdb2629e25318b25673d23b852125e1bb4d994bdb8036400b084&quot;
 </code></pre>
 <h3>役割</h3>
 <div class="table-wrap"><table>
@@ -231,7 +231,7 @@ token_sha256 = &quot;d33dca9eaebad847c7fe9ae3cd81c5325ab5866c793eae29a5e4c5ef3ad
   digitalkey aliro &lt;命令&gt; ...      Aliro のリーダーを Matter で設定する値を作る(実装の例。reader-config | issuer-key | matter-fields)
   digitalkey update &lt;命令&gt; ...     更新の配布(署名つきの包み、段階配布の表、当てる、自動で戻す、サポート期限)
   digitalkey kanri &lt;命令&gt; ...      鍵の管理(名簿、役、扉と群、権限の申請・承認・発行、経路の実体、一人の全経路の失効。--help で一覧)
-  digitalkey madoguchi push --file FILE [--dry-run]   kanri portal export のコピーを窓口(お問い合わせと照会)へ置きに行く
+  digitalkey madoguchi &lt;命令&gt; ...   窓口(お問い合わせと照会): push と token(閉じるコンピューター)、serve、toiawase、kouza、shoukai(deb2)
 </code></pre>
 <h3>digitalkey site</h3>
 <pre><code>usage: digitalkey site [-h] {init,token,serve} ...
@@ -1207,6 +1207,6 @@ options:
 </code></pre>
 
     </main>
-    <footer class="site-footer"><p>デジタルドア — aiseed · <a href="/#about">このサイトについて</a> · <a href="/contact/">お問い合わせ</a> · <a href="/privacy/">プライバシーポリシー</a> · <a href="/license/">ライセンス</a> · <a href="/feed.xml">RSS</a></p></footer>
+    <footer class="site-footer"><p>デジタルドア — aiseed · <a href="/#about">このサイトについて</a> · <a href="/privacy/">プライバシーポリシー</a> · <a href="/license/">ライセンス</a> · <a href="/feed.xml">RSS</a></p></footer>
 </body>
 </html>

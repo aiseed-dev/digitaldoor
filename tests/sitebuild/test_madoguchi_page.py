@@ -1,5 +1,5 @@
 """お問い合わせと照会(html/contact/)とプライバシーポリシー(html/privacy/)の頁が、
-サイトの決まりと docs/窓口仕様書.md 11.3 を守っているかの試験。
+サイトの決まりと docs/窓口仕様書.md 11.4 を守っているかの試験。
 
 番号なし(サイトの決まりの確かめ。test_door3d.py と同じ扱い)。スクリプトの動きの
 うち、DOM に頼らない関数は test_madoguchi_js.py が node で確かめる。
@@ -22,7 +22,7 @@ from build.site_nav import FOOTER_LINKS, footer_html  # noqa: E402
 HOME_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             "font-src 'self'; img-src 'self' data:; connect-src 'self'")
 CONTACT_CSP = HOME_CSP + " https://auth.aiseed.dev"
-PB = "https://auth.aiseed.dev"
+AUTH = "https://auth.aiseed.dev"
 ISSUES = "https://github.com/aiseed-dev/digitaldoor/issues"
 TODO_MARK = "【運営者が書く"
 
@@ -60,7 +60,7 @@ def test_contact_csp_adds_only_auth_to_connect_src():
         if page == CONTACT:
             continue
         text = _read(page)
-        assert PB not in " ".join(_csp(text)), page
+        assert AUTH not in " ".join(_csp(text)), page
         for value in _csp(text):
             assert "connect-src 'self';" in value + ";" or value.endswith("connect-src 'self'"), page
 
@@ -86,9 +86,11 @@ def test_contact_loads_nothing_external():
     assert "form-render.js" not in text and "form.css" not in text
 
 
-def test_contact_main_has_data_pb():
-    """main に data-pb="https://auth.aiseed.dev" がある(スクリプトは基の URL をここから読む)。"""
-    assert re.search(r'<main\b[^>]*\sdata-pb="https://auth\.aiseed\.dev"', _read(CONTACT))
+def test_contact_main_has_data_madoguchi():
+    """main に data-madoguchi="https://auth.aiseed.dev" がある(スクリプトは基の URL をここから読む)。data-pb は無い。"""
+    text = _read(CONTACT)
+    assert re.search(r'<main\b[^>]*\sdata-madoguchi="https://auth\.aiseed\.dev"', text)
+    assert "data-pb" not in text
 
 
 def test_contact_every_field_has_a_label():
@@ -112,7 +114,7 @@ def test_contact_form_fields_match_spec():
     assert re.search(r'<input type="checkbox" id="madoguchi-reply" checked>', text)
     assert re.search(r'<button type="submit"[^>]*>送る</button>', text)
     for i in ("madoguchi-form", "madoguchi-list", "madoguchi-number", "madoguchi-sheet",
-              "madoguchi-signin", "madoguchi-nojs"):
+              "madoguchi-signin", "madoguchi-nojs", "madoguchi-who"):
         assert f'id="{i}"' in text
 
 
@@ -145,7 +147,7 @@ def test_script_has_no_unsafe_sinks_or_storage():
     """localStorage、document.cookie、innerHTML(outerHTML、insertAdjacentHTML、document.write も)、eval、new Function が無い。"""
     js = _read(JS)
     for bad in ("localStorage", "document.cookie", "innerHTML", "outerHTML", "insertAdjacentHTML",
-                "document.write", "new Function"):
+                "document.write", "new Function", "EventSource", "window.open"):
         assert bad not in js, bad
     assert not re.search(r"\beval\s*\(", js)
     assert not re.search(r"setTimeout\(\s*[\"']", js)
@@ -166,21 +168,25 @@ def test_delete_confirm_focuses_cancel():
     assert """querySelector('button[data-action="do"]')""" not in js
 
 
-def test_script_has_the_redirect_and_apple_flows():
-    """4.2 の形(sessionStorage、history.replaceState、auth-with-oauth2)と、apple の時だけの 4.3 の形がある。"""
+def test_script_has_the_signin_flow():
+    """4.2 と 4.7 の形: sessionStorage の札と控え、history.replaceState、crypto.subtle、/login/、/api/session。
+    札は Authorization: Bearer で送る。"""
     js = _read(JS)
-    for need in ("sessionStorage", "history.replaceState", "auth-with-oauth2", "auth-refresh",
-                 "madoguchi.token", "madoguchi.oauth2", "location.assign",
-                 "EventSource", "/api/oauth2-redirect", "@oauth2", '"apple"', "PB_CONNECT"):
+    for need in ("sessionStorage", "history.replaceState", "crypto.subtle", "crypto.getRandomValues",
+                 "/login/", "/api/session", "/api/me", "/api/logout", "/api/config", "/api/toiawase",
+                 "/api/shoukai", "madoguchi.token", "madoguchi.hikae", "location.assign", '"Bearer "'):
         assert need in js, need
+    for old in ("auth-with-oauth2", "auth-refresh", "/api/collections/", "/api/realtime", "PocketBase"):
+        assert old not in js, old
 
 
 def test_script_has_no_url_and_reads_base_from_page():
-    """https:// で始まる URL を書いていない。基の URL は data-pb から読む。"""
+    """https:// で始まる URL を書いていない。基の URL は data-madoguchi から読む。"""
     js = _read(JS)
     assert "https://" not in js
     assert "http://" not in js
-    assert 'getAttribute("data-pb")' in js
+    assert 'getAttribute("data-madoguchi")' in js
+    assert "data-pb" not in js
 
 
 def test_script_has_preparing_text():
@@ -188,9 +194,9 @@ def test_script_has_preparing_text():
     assert "今はサインインを用意している所です" in _read(JS)
 
 
-def test_script_sends_status_new():
-    """問い合わせを送る時、status に「新しい」を入れる(3.3)。"""
-    assert re.search(r'status:\s*"新しい"', _read(JS))
+def test_script_does_not_send_status():
+    """問い合わせの扱い(status)はサーバーが入れる。頁は送らない(4.8)。"""
+    assert not re.search(r'status:\s*"新しい"', _read(JS))
 
 
 def test_css_uses_site_variables():
@@ -224,27 +230,34 @@ def test_static_pages_for_assets_lists_both_pages():
     assert '"privacy/index.html"' in block
 
 
-def test_sitemap_has_contact_and_privacy():
-    """sitemap.xml に /contact/ と /privacy/ がある。"""
+# 窓口のサーバーを作り直す間、/contact/ への入口は外す(運営者の決め)。頁(html/contact/)は残す。
+# 新しいサーバーが動いたら入口を戻し、下の三つの試験も「入口がある」形に戻す。
+
+def test_sitemap_has_privacy_but_not_contact():
+    """sitemap.xml に /privacy/ があり、/contact/ は無い(作り直す間)。"""
     sm = _read(HTML / "sitemap.xml")
-    assert "<loc>https://door.aiseed.dev/contact/</loc>" in sm
+    assert "/contact/" not in sm
     assert "<loc>https://door.aiseed.dev/privacy/</loc>" in sm
 
 
-def test_footer_links_include_contact_and_privacy():
-    """奥付は「このサイトについて、お問い合わせ、プライバシーポリシー、ライセンス、RSS」の順(5.7)。
+def test_footer_links_have_privacy_but_not_contact():
+    """奥付は「このサイトについて、プライバシーポリシー、ライセンス、RSS」の順。お問い合わせは作り直す間、外す。
     全部の頁で同じ形かは test_site_nav.py が見る。"""
     assert [label for label, _ in FOOTER_LINKS] == [
-        "このサイトについて", "お問い合わせ", "プライバシーポリシー", "ライセンス", "RSS"]
-    for page in (CONTACT, PRIVACY, HTML / "index.html"):
+        "このサイトについて", "プライバシーポリシー", "ライセンス", "RSS"]
+    assert all(href != "/contact/" for _, href in FOOTER_LINKS)
+    for page in (PRIVACY, HTML / "index.html"):
         assert footer_html() in re.sub(r">\s+<", "><", _read(page))
 
 
-def test_consult_page_links_to_contact():
-    """相談の頁の「条件と窓口」から、窓口の頁へ入れる。"""
-    text = _read(HTML / "consult" / "index.html")
-    part = text.split("<h2>条件と窓口</h2>", 1)[1]
-    assert '<a href="/contact/">お問い合わせと照会</a>' in part
+def test_no_page_links_to_contact():
+    """/contact/ の頁そのもののほかに、/contact/ への入口が無い(プライバシーポリシーの本文も、5.7)。
+    /contact/ の頁の奥付も、ほかの頁と同じ形(お問い合わせが無い)。"""
+    for page in sorted(HTML.rglob("*.html")):
+        if page == CONTACT:
+            continue
+        assert 'href="/contact/' not in _read(page), page.relative_to(HTML)
+    assert footer_html() in re.sub(r">\s+<", "><", _read(CONTACT))
 
 
 # --- /privacy/ ---------------------------------------------------------------

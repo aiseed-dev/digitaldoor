@@ -4,35 +4,31 @@
     digitalkey madoguchi push --file /media/usb/shoukai.json
     digitalkey madoguchi push --file /media/usb/shoukai.json --dry-run
 
-コピーのファイルは `digitalkey kanri portal export --out` が出した物です。道具は、窓口の PocketBase のコレクション
-shoukai を、ファイルと同じ中身にそろえます。
+コピーのファイルは `digitalkey kanri portal export --out` が出した物です。道具は、ファイルの全部を一つの要求
+(PUT /api/kikai/shoukai)で窓口のサーバーに送り、サーバーが一つのトランザクションの中で、無い人のコピーを作り、
+中身(sheet の 時刻 を除いた物と issuer)が違う人のコピーを直し、ファイルに無い人のコピーを消します。
 
   1. コピーのファイルを確かめる(窓口に触れる前)。形が違う、空の列のファイルは、何も変えずに止まる
-  2. システムのアカウント(kikai、役 shoukai)で入る。入った応答のレコードの役(yaku)が shoukai でなければ、ほかの要求を
-     出さずに止まる(役の違うアカウントでは、窓口の決まりが空の一覧を返し、取り違えに気づけないため)
-  3. 今あるコピーを全部引く。ファイルと違う発行者のコピーがあれば、何も変えずに止まる
-  4. ファイルの順に、無い人のコピーを作り、中身(sheet の 時刻 を除いた物と issuer)が違う人のコピーを直す
-  5. ファイルに無い人のコピーを消す(作る・直すの後)
-  6. 標準出力に `作った <n>、直した <n>、消した <n>、同じ <n>` を出す
+  2. 役 shoukai の札で送る。--dry-run の時は ?dry_run=1 を付け、サーバーは比べるだけで何も変えない
+  3. 標準出力に `作った <n>、直した <n>、消した <n>、同じ <n>` を出す
 
-4 と 5 で一件が失敗しても残りを続け、失敗した物を `エラー: 作れませんでした <窓口の番号>(HTTP <数>)` の形で
-標準エラーに出して、終了コード 1 で終わります。--dry-run は 1〜3 を行い、作る・直す・消す物を一件一行で出すだけで、
-窓口のコピーを変えません。
-
+窓口の番号に口座が無い人は置かれず、`エラー: 置けませんでした <窓口の番号>(<理由>)` を標準エラーに出して、
+終了コード 1 で終わります(ほかの人は置かれる)。窓口に、ファイルと違う発行者のコピーがあれば、何も変えずに止まります。
 結んだ人を全部外して窓口のコピーを全部消す時は、空の列のファイルでは消えません(途中で切れたファイルや作り損ねた
-ファイルでコピーが全部消える事を防ぐため)。運営者が窓口の管理画面で消します。
+ファイルでコピーが全部消える事を防ぐため)。運営者が deb2 で `digitalkey madoguchi shoukai clear` を使います。
 
 入る値は env のファイル(一行に 名前=値。権限は 600 か、より狭く)と環境変数から読みます。同じ名前があれば
-環境変数が勝ちます。パスワードと識別を受ける引数はありません(シェルの履歴に残るため)。
+環境変数が勝ちます。札を受ける引数はありません(シェルの履歴に残るため)。env のファイルは
+`digitalkey madoguchi token --out` が作ります。
 
-  MADOGUCHI_URL       窓口の PocketBase の基の URL(https:// で始まる物。試しの http://127.0.0.1 なども受ける)
-  MADOGUCHI_IDENTITY  kikai のレコードの識別(email)。役 shoukai のレコード
-  MADOGUCHI_PASSWORD  同じレコードのパスワード
+  MADOGUCHI_URL    窓口のサーバーの基の URL(https:// で始まる物。試しの http://127.0.0.1 なども受ける)
+  MADOGUCHI_TOKEN  役 shoukai の札
 
-パスワード、札、識別は、標準出力、標準エラー、例外の文に出しません。
+札は、標準出力、標準エラー、例外の文に出しません。外へ向かう HTTPS の要求だけを出し、待ち受けません。
+標準ライブラリだけで書いています(閉じるコンピューターに Web の部品を入れなくて済むように)。
 
-終了コード: 0 できた(変える物が無かった時と、--dry-run を含む)、1 止まった、または一件でも失敗した
-(env のファイルの権限、値の不足、コピーのファイルの誤り、入れない、役の違うアカウント、ほかの発行者のコピー、ネットワークの失敗)、
+終了コード: 0 できた(変える物が無かった時と、--dry-run を含む)、1 止まった、または一件でも置けなかった
+(env のファイルの権限、値の不足、コピーのファイルの誤り、入れない、ほかの発行者のコピー、ネットワークの失敗)、
 2 引数の誤り(--file が無い、URL の形)。エラーは `エラー: ` で始まる行で出し、追跡は --debug の時だけ出します。
 """
 from __future__ import annotations
@@ -40,26 +36,20 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 import traceback
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-NAMES = ("MADOGUCHI_URL", "MADOGUCHI_IDENTITY", "MADOGUCHI_PASSWORD")
+from . import copies
+
+NAMES = ("MADOGUCHI_URL", "MADOGUCHI_TOKEN")
 DEFAULT_ENV = "~/.config/digitaldoor/madoguchi.env"
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
-SHEET_FORMAT = "digitalkey-shoukai/1"
-ITEM_KEYS = {"owner", "issuer", "made_at", "sheet"}
-OWNER_RE = re.compile(r"[A-Za-z0-9]{1,40}")
-ISSUER_RE = re.compile(r"[0-9a-f]{16}")
-MADE_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}")
-PER_PAGE = 200          # 今あるコピーを一度に引く数(PocketBase の上限は 1000)
 TIMEOUT = 30            # 一つの要求を待つ秒
-FIELDS = "id,owner,issuer,made_at,sheet"
-ROLE = "shoukai"        # この道具が入る kikai のレコードの役(yaku)
+PATH = "/api/kikai/shoukai"
 
 
 class Stop(Exception):
@@ -111,7 +101,7 @@ def read_env_file(path: Path) -> dict[str, str]:
     return out
 
 
-def load_values(env_arg: str | None, default: str) -> dict[str, str]:
+def load_values(env_arg: str | None, default: str = DEFAULT_ENV) -> dict[str, str]:
     """env のファイル(--env か既定の場所。既定の場所に無ければ読まない)を読み、環境変数を上に重ねる。"""
     if env_arg is not None:
         values = read_env_file(Path(env_arg).expanduser())
@@ -124,210 +114,91 @@ def load_values(env_arg: str | None, default: str) -> dict[str, str]:
     return values
 
 
-def need(values: dict[str, str], url_arg: str | None) -> tuple[str, str, str]:
-    """URL(--url が勝つ)、識別、パスワード。URL の形が違えば終了コード 2、足りなければ 1。"""
+def need(values: dict[str, str], url_arg: str | None) -> tuple[str, str]:
+    """URL(--url が勝つ)と札。URL の形が違えば終了コード 2、足りなければ 1。"""
     url = url_arg if url_arg is not None else values.get("MADOGUCHI_URL", "")
     if url:
         url = check_url(url)
-    missing = [n for n, v in (("MADOGUCHI_URL", url), ("MADOGUCHI_IDENTITY", values.get("MADOGUCHI_IDENTITY")),
-                              ("MADOGUCHI_PASSWORD", values.get("MADOGUCHI_PASSWORD"))) if not v]
+    missing = [n for n, v in (("MADOGUCHI_URL", url), ("MADOGUCHI_TOKEN", values.get("MADOGUCHI_TOKEN"))) if not v]
     if missing:
         raise Stop(f"窓口に入る値がありません({'、'.join(missing)})")
-    return url, values["MADOGUCHI_IDENTITY"], values["MADOGUCHI_PASSWORD"]
+    return url, values["MADOGUCHI_TOKEN"]
 
 
 # ---- コピーのファイル(8.3) ----
 def read_items(path: Path) -> list[dict]:
     """コピーのファイルを読み、8.3 の形を確かめる。外れたら Stop。空の列も Stop。"""
-    def bad(why: str) -> Stop:
-        return Stop(f"コピーのファイルが読めません({why})")
-
     try:
         raw = path.read_bytes()
     except OSError:
-        raise bad("ファイルを開けません") from None
+        raise Stop("コピーのファイルが読めません(ファイルを開けません)") from None
     try:
-        text = raw.decode("utf-8")
+        data = json.loads(raw.decode("utf-8"))
     except UnicodeDecodeError:
-        raise bad("UTF-8 ではありません") from None
-    try:
-        data = json.loads(text)
+        raise Stop("コピーのファイルが読めません(UTF-8 ではありません)") from None
     except ValueError:
-        raise bad("JSON ではありません") from None
-    if not isinstance(data, list):
-        raise bad("一番外が列ではありません")
-    if not data:
-        raise Stop("コピーが空です。何も変えていません")
-    seen: set[str] = set()
-    issuer = None
-    for n, x in enumerate(data, 1):
-        if not isinstance(x, dict):
-            raise bad(f"{n} 人目が辞書ではありません")
-        if set(x) != ITEM_KEYS:
-            raise bad(f"{n} 人目の鍵が owner、issuer、made_at、sheet の四つではありません")
-        owner = x["owner"]
-        if not (isinstance(owner, str) and OWNER_RE.fullmatch(owner)):
-            raise bad(f"{n} 人目の owner は英数字だけで 1〜40 文字にしてください")
-        if owner in seen:
-            raise bad(f"owner {owner} が二度出ています")
-        seen.add(owner)
-        if not (isinstance(x["issuer"], str) and ISSUER_RE.fullmatch(x["issuer"])):
-            raise bad(f"{n} 人目の issuer は 16 桁の小文字の 16 進にしてください")
-        if issuer is None:
-            issuer = x["issuer"]
-        elif x["issuer"] != issuer:
-            raise bad("issuer が人によって違います")
-        if not (isinstance(x["made_at"], str) and MADE_AT_RE.fullmatch(x["made_at"])):
-            raise bad(f"{n} 人目の made_at の形が違います(YYYY-MM-DDTHH:MM)")
-        sheet = x["sheet"]
-        if not isinstance(sheet, dict) or sheet.get("形式") != SHEET_FORMAT:
-            raise bad(f"{n} 人目の sheet の 形式 が {SHEET_FORMAT} ではありません")
-    return data
+        raise Stop("コピーのファイルが読めません(JSON ではありません)") from None
+    try:
+        return copies.check(data)
+    except copies.Empty:
+        raise Stop("コピーが空です。何も変えていません") from None
+    except ValueError as e:
+        raise Stop(f"コピーのファイルが読めません({e})") from None
 
 
 # ---- 窓口への要求 ----
-class Client:
-    """窓口の PocketBase への要求。応答の本文と要求の本文は、例外の文に入れない。"""
-
-    def __init__(self, base: str) -> None:
-        self.base = base
-        self.token = ""
-
-    def call(self, method: str, path: str, body: dict | None = None) -> tuple[int, object]:
-        """(HTTP の数, 応答の JSON か None)。HTTP の誤りは数で返し、ネットワークの失敗は Stop にする。"""
-        headers = {"Accept": "application/json"}
-        data = None
-        if body is not None:
-            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-            headers["Content-Type"] = "application/json"
-        if self.token:
-            headers["Authorization"] = self.token
-        req = Request(self.base + path, data=data, method=method, headers=headers)
-        try:
-            with urlopen(req, timeout=TIMEOUT) as res:
-                status, payload = res.status, res.read()
-        except HTTPError as e:
-            status = e.code
-            e.close()
-            return status, None
-        except (URLError, OSError) as e:
-            why = getattr(e, "reason", None)
-            kind = type(why if isinstance(why, BaseException) else e).__name__
-            raise Stop(f"窓口につながりません({kind})") from None
-        if not payload:
-            return status, None
-        try:
-            return status, json.loads(payload.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return status, None
-
-    def sign_in(self, identity: str, password: str) -> None:
-        status, data = self.call("POST", "/api/collections/kikai/auth-with-password",
-                                 {"identity": identity, "password": password})
-        token = data.get("token") if status == 200 and isinstance(data, dict) else None
-        if not isinstance(token, str) or not token:
-            raise Stop(f"窓口に入れませんでした(HTTP {status})")
-        record = data.get("record")
-        if not isinstance(record, dict) or record.get("yaku") != ROLE:
-            raise Stop(f"この道具の役のアカウントではありません(要る役: {ROLE})")
-        self.token = token
+def put(base: str, token: str, items: list[dict], dry_run: bool) -> tuple[int, object]:
+    """(HTTP の数, 応答の JSON か None)。HTTP の誤りは数で返し、ネットワークの失敗は Stop。本文と札は例外に入れない。"""
+    data = json.dumps(items, ensure_ascii=False).encode("utf-8")
+    headers = {"Accept": "application/json", "Content-Type": "application/json",
+               "Authorization": "Bearer " + token}
+    req = Request(base + PATH + ("?dry_run=1" if dry_run else ""), data=data, method="PUT", headers=headers)
+    try:
+        with urlopen(req, timeout=TIMEOUT) as res:
+            status, payload = res.status, res.read()
+    except HTTPError as e:
+        status = e.code
+        e.close()
+        return status, None
+    except (URLError, OSError) as e:
+        why = getattr(e, "reason", None)
+        kind = type(why if isinstance(why, BaseException) else e).__name__
+        raise Stop(f"窓口につながりません({kind})") from None
+    try:
+        return status, json.loads(payload.decode("utf-8")) if payload else None
+    except (UnicodeDecodeError, ValueError):
+        return status, None
 
 
-def fetch_all(client: Client) -> list[dict]:
-    """shoukai の今あるコピーを、page を 1 から増やして全部引く。"""
-    out: list[dict] = []
-    ids: set[str] = set()
-    page = 1
-    while True:
-        q = urlencode({"page": page, "perPage": PER_PAGE, "skipTotal": 1, "fields": FIELDS})
-        status, data = client.call("GET", f"/api/collections/shoukai/records?{q}")
-        items = data.get("items") if status == 200 and isinstance(data, dict) else None
-        if not isinstance(items, list):
-            raise Stop(f"今あるコピーを引けませんでした(HTTP {status})")
-        for r in items:
-            if not isinstance(r, dict) or not isinstance(r.get("id"), str):
-                raise Stop("今あるコピーの形が違います")
-            if r["id"] in ids:
-                raise Stop("今あるコピーの頁が重なっています")
-            ids.add(r["id"])
-            out.append(r)
-        if len(items) < PER_PAGE:
-            return out
-        page += 1
-
-
-def _content(sheet) -> object:
-    """比べる中身。sheet から 時刻 を除いた物(8.6)。"""
-    return {k: v for k, v in sheet.items() if k != "時刻"} if isinstance(sheet, dict) else sheet
-
-
-def plan(items: list[dict], existing: list[dict]) -> tuple[list[tuple[str, dict, str]], list[dict], int]:
-    """(ファイルの順の (作る|直す, 一人分, 今あるコピーの id) の列、消すコピーの列、同じの数)。"""
-    by_owner: dict[str, dict] = {}
-    for r in existing:
-        by_owner.setdefault(r.get("owner"), r)
-    todo, same = [], 0
-    for x in items:
-        r = by_owner.get(x["owner"])
-        if r is None:
-            todo.append(("作る", x, ""))
-        elif r.get("issuer") == x["issuer"] and _content(r.get("sheet")) == _content(x["sheet"]):
-            same += 1
-        else:
-            todo.append(("直す", x, r["id"]))
-    owners = {x["owner"] for x in items}
-    delete = [r for r in existing if r.get("owner") not in owners]
-    return todo, delete, same
+def _owners(data: dict, key: str) -> list[str]:
+    v = data.get(key)
+    return [str(x) for x in v] if isinstance(v, list) else []
 
 
 def run(args) -> int:
-    values = load_values(args.env, DEFAULT_ENV)
-    url, identity, password = need(values, args.url)
+    values = load_values(args.env)
+    url, token = need(values, args.url)
     items = read_items(Path(args.file))
-    client = Client(url)
-    client.sign_in(identity, password)
-    existing = fetch_all(client)
-    issuer = items[0]["issuer"]
-    if any(r.get("issuer") != issuer for r in existing):
+    status, data = put(url, token, items, args.dry_run)
+    if status == 401:
+        raise Stop("窓口に入れませんでした(HTTP 401)")
+    if status == 409:
         raise Stop("ほかの発行者のコピーがあります")
-    todo, delete, same = plan(items, existing)
-
+    if status != 200 or not isinstance(data, dict):
+        raise Stop(f"窓口が受け取りませんでした(HTTP {status})")
+    created, updated, deleted = _owners(data, "created"), _owners(data, "updated"), _owners(data, "deleted")
+    same = data.get("same") if isinstance(data.get("same"), int) else 0
+    failed = [f for f in data.get("failed") or [] if isinstance(f, dict)]
     if args.dry_run:
-        for kind, x, _ in todo:
-            print(f"{kind} {x['owner']}")
-        for r in delete:
-            print(f"消す {r.get('owner')}")
-        n_create = sum(1 for kind, _, _ in todo if kind == "作る")
-        print(f"作る {n_create}、直す {len(todo) - n_create}、消す {len(delete)}、同じ {same}"
+        for kind, owners in (("作る", created), ("直す", updated), ("消す", deleted)):
+            for o in owners:
+                print(f"{kind} {o}")
+        print(f"作る {len(created)}、直す {len(updated)}、消す {len(deleted)}、同じ {same}"
               "(試しなので、何も変えていません)")
-        return 0
-
-    made = fixed = gone = 0
-    failed = False
-    for kind, x, rid in todo:      # 作る・直すが先、消すが後(8.6)
-        if kind == "作る":
-            status, _ = client.call("POST", "/api/collections/shoukai/records", x)
-            if status in (200, 201):
-                made += 1
-            else:
-                failed = True
-                sys.stderr.write(f"エラー: 作れませんでした {x['owner']}(HTTP {status})\n")
-        else:
-            body = {"issuer": x["issuer"], "made_at": x["made_at"], "sheet": x["sheet"]}
-            status, _ = client.call("PATCH", f"/api/collections/shoukai/records/{quote(rid, safe='')}", body)
-            if status == 200:
-                fixed += 1
-            else:
-                failed = True
-                sys.stderr.write(f"エラー: 直せませんでした {x['owner']}(HTTP {status})\n")
-    for r in delete:
-        status, _ = client.call("DELETE", f"/api/collections/shoukai/records/{quote(r['id'], safe='')}")
-        if status in (200, 204):
-            gone += 1
-        else:
-            failed = True
-            sys.stderr.write(f"エラー: 消せませんでした {r.get('owner')}(HTTP {status})\n")
-    print(f"作った {made}、直した {fixed}、消した {gone}、同じ {same}")
+    else:
+        print(f"作った {len(created)}、直した {len(updated)}、消した {len(deleted)}、同じ {same}")
+    for f in failed:
+        sys.stderr.write(f"エラー: 置けませんでした {f.get('owner', '')}({f.get('reason', '')})\n")
     return 1 if failed else 0
 
 
@@ -339,9 +210,9 @@ def build() -> argparse.ArgumentParser:
                        formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--file", required=True, help="digitalkey kanri portal export --out が出したコピーのファイル")
     p.add_argument("--env", help=f"入る値のファイル(権限 600。省けば {DEFAULT_ENV}。無ければ環境変数だけを読む)")
-    p.add_argument("--url", help="窓口の PocketBase の基の URL(省けば env の MADOGUCHI_URL)")
+    p.add_argument("--url", help="窓口のサーバーの基の URL(省けば env の MADOGUCHI_URL)")
     p.add_argument("--dry-run", action="store_true", help="作る・直す・消す物を出すだけで、窓口のコピーを変えない")
-    p.add_argument("--debug", action="store_true", help="失敗の時、例外の追跡も出す(パスワード、札、本文は出さない)")
+    p.add_argument("--debug", action="store_true", help="失敗の時、例外の追跡も出す(札と本文は出さない)")
     return ap
 
 

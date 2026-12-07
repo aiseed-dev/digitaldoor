@@ -2,7 +2,7 @@
 
 このマニュアルは、ソフトウェアのコードから自動で生成しています。対象は、事業所のサーバーを運用する管理者、受付の担当者、鍵を使う利用者、保守の担当者です。
 
-生成日: 2026-11-20
+生成日: 2026-12-07
 
 ## 事業所サーバー
 
@@ -54,12 +54,12 @@ max_hours = 24
 [[token]]
 name = "管理者"
 role = "管理者"
-token_sha256 = "fa3e67377b8c4e290ebce238f7b1d37ee9c7ba280d45f15ac625f1fd540b30d6"
+token_sha256 = "528d7dce9e6106fe576c05677b8ce82f1db4074f730014bbc09c210a218d8eba"
 
 [[token]]
 name = "受付"
 role = "受付"
-token_sha256 = "d33dca9eaebad847c7fe9ae3cd81c5325ab5866c793eae29a5e4c5ef3ad47d20"
+token_sha256 = "6e2ffe56e964bdb2629e25318b25673d23b852125e1bb4d994bdb8036400b084"
 ```
 
 ### 役割
@@ -133,7 +133,7 @@ digitalkey entrance <命令> ...   様式・台帳・鍵・本人確認・報告
   digitalkey aliro <命令> ...      Aliro のリーダーを Matter で設定する値を作る(実装の例。reader-config | issuer-key | matter-fields)
   digitalkey update <命令> ...     更新の配布(署名つきの包み、段階配布の表、当てる、自動で戻す、サポート期限)
   digitalkey kanri <命令> ...      鍵の管理(名簿、役、扉と群、権限の申請・承認・発行、経路の実体、一人の全経路の失効。--help で一覧)
-  digitalkey madoguchi push --file FILE [--dry-run]   kanri portal export のコピーを窓口(お問い合わせと照会)へ置きに行く
+  digitalkey madoguchi <命令> ...   窓口(お問い合わせと照会): push と token(閉じるコンピューター)、serve、toiawase、kouza、shoukai(deb2)
 ```
 
 ### digitalkey site

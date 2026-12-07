@@ -1,0 +1,20 @@
+# auth.aiseed.dev の Caddy の節の見本(deb2。docs/窓口仕様書.md の 10 章)。Caddyfile は運営者が自分で書きます。
+#
+# deb2 の Caddyfile の今の auth.aiseed.dev の節を、この節に置き換えます。窓口のサーバー(madoguchi-server.service)が 127.0.0.1:8790 で
+# 動いているのを確かめてから替え、`sudo caddy validate --config /etc/caddy/Caddyfile` の後に `sudo systemctl reload caddy`。
+# アクセスの記録(log)は書きません(戻りの URL と札を記録に残さないため)。
+# 本人の IP は、Cloudflare が付ける CF-Connecting-IP をそのまま渡します。サーバーは MADOGUCHI_CLIENT_IP_HEADER の
+# ヘッダを、127.0.0.1 から来た要求の時だけ読みます。どのヘッダを使うかは運営者が決めます。
+
+auth.aiseed.dev {
+	import cf
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:8790
+}

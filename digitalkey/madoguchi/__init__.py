@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""窓口(お問い合わせと照会)へ、照会用のコピーを置きに行く道具 `digitalkey madoguchi push`(窓口仕様書 8 章)。
+"""窓口(お問い合わせと照会)。仕様は docs/窓口仕様書.md が正です。
 
-鍵の管理ソフトの命令 `digitalkey kanri portal export --out` が出したコピーのファイルを読み、窓口の PocketBase の
-コレクション `shoukai` を、ファイルと同じ中身にそろえます(作る、直す、ファイルに無い人のコピーを消す)。
-
-閉じるコンピューターから外へ向かう HTTPS の要求だけを出し、待ち受けるポートを開きません(R-AC-13)。kanri の台帳は読まず、
-ファイルだけを読みます。ネットワークを使うのは、この道具だけで、`digitalkey kanri` の命令はネットワークを使いません(R-AC-19)。
-入る値(窓口の URL、システムのアカウント kikai の識別とパスワード)は、権限 600 の env のファイルか環境変数で渡し、
-引数では受けません。Python の標準ライブラリだけで書いています。使い方は `digitalkey madoguchi push --help`。
+- 窓口のサーバー(server.py、`digitalkey madoguchi serve`)。deb2 で、Caddy の後ろの auth.aiseed.dev として動きます。
+  Google と Apple のサインインを直に受け、口座、札のハッシュ、お問い合わせ、照会用のコピーを SQLite 一つに置きます。
+- 運営者の命令(unei.py、`digitalkey madoguchi toiawase|kouza|shoukai`)。deb2 で DB を直に読み書きします。
+- 置きに行く道具(push.py、`digitalkey madoguchi push`)と札を作る命令(fuda.py、`digitalkey madoguchi token`)。
+  閉じるコンピューターで使い、外へ向かう HTTPS の要求だけを出します(R-AC-13)。`digitalkey kanri` の命令は
+  ネットワークを使いません(R-AC-19)。この二つは標準ライブラリだけで動き、Web の部品を import しません。
+- 偽の Google と Apple(fake_id.py)。テストと、手元で試す時(`serve --fake`)だけに使います。
 """

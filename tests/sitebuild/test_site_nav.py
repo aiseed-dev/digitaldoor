@@ -33,7 +33,14 @@ def _is_app(path: Path) -> bool:
     return path.relative_to(HTML).parts[0] == "3d"
 
 
-PAGES = sorted(p for p in HTML.rglob("*.html") if not _is_article(p) and not _is_app(p))
+def _is_paused(path: Path) -> bool:
+    """お問い合わせと照会の頁(html/contact/)。窓口のサーバーを作り直す間、入口を外しているので、
+    頁の奥付は前のまま残る。作り直す時に、奥付も site_nav に合わせる。"""
+    return path.relative_to(HTML).parts[0] == "contact"
+
+
+PAGES = sorted(p for p in HTML.rglob("*.html")
+               if not _is_article(p) and not _is_app(p) and not _is_paused(p))
 ARTICLES = sorted(p for p in HTML.rglob("index.html") if _is_article(p))
 
 

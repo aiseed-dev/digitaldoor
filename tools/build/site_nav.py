@@ -3,9 +3,12 @@
 ここが正。記事のビルド(build_article の雛形 index.html・chapter.html)、
 build_manual.py、build_check.py、build_news.py はここから読む。手書きの頁
 (html/index.html、html/consult/、html/license/、html/404.html、
-html/contact/、html/privacy/)は、
+html/privacy/)は、
 nav_html() と footer_html() と同じ形を手で書く。ずれは
 tests/sitebuild/test_site_nav.py が見つける。
+
+お問い合わせ(/contact/)は、窓口のサーバーを作り直す間、奥付から外している。
+頁(html/contact/)は残し、新しいサーバーが動いたら奥付に戻す。
 
 依存は無し(標準ライブラリも使わない)。道具のどれからでも import できる。
 """
@@ -25,7 +28,6 @@ NAV = [
 FOOTER_NAME = "デジタルドア — aiseed"
 FOOTER_LINKS = [
     ("このサイトについて", "/#about"),
-    ("お問い合わせ", "/contact/"),
     ("プライバシーポリシー", "/privacy/"),
     ("ライセンス", "/license/"),
     ("RSS", "/feed.xml"),

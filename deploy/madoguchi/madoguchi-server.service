@@ -1,0 +1,23 @@
+# 窓口のサーバーの systemd のユニットの見本(docs/窓口仕様書.md の 3.1、10 章)。道と利用者は例。決めるのは運営者。
+# /etc/systemd/system/madoguchi-server.service に置き、
+#   sudo systemctl daemon-reload && sudo systemctl enable --now madoguchi-server
+# 公開のクローンは公開の道具が 10 分ごとに進めます。動いているサーバーは起動した時のコードのままで、
+# 新しいコードを使うのは起動し直した時です(sudo systemctl restart madoguchi-server)。
+[Unit]
+Description=digitaldoor madoguchi (auth.aiseed.dev)
+After=network.target
+
+[Service]
+User=dev
+WorkingDirectory=/home/dev/dev/digitaldoor
+EnvironmentFile=/home/dev/.config/digitaldoor/madoguchi-server.env
+ExecStart=/home/dev/dev/digitaldoor/.venv/bin/python -m digitalkey.cli madoguchi serve --port 8790
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/dev/.local/share/madoguchi
+
+[Install]
+WantedBy=multi-user.target

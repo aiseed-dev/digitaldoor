@@ -1,13 +1,14 @@
 /* デジタルドア — お問い合わせと照会(/contact/)の頁のスクリプト。
  *
  * 仕様は docs/窓口仕様書.md(4 章と 5 章)。外の SDK もライブラリも読まず、
- * PocketBase の API を fetch(と、提供者が apple の時だけ EventSource)で呼ぶ。
+ * 窓口のサーバーの API を fetch で呼ぶ。
  *
- * - 基の URL は main の data-pb から読む。ここに URL を書かない。
- * - サインインは、提供者が apple でない時は「頁に戻ってくる形」(4.2)、
- *   apple の時だけ「全部を一度に行う形」(4.3)。
- * - 札と控えは sessionStorage だけに置く(4.4)。
- * - PocketBase から来た文字は textContent で入れる(12 章)。
+ * - 基の URL は main の data-madoguchi から読む。ここに URL を書かない。
+ * - サインインは同じタブで窓口のサーバーの /login/ へ行き、提供者の頁を通って、
+ *   この頁に ?code= か ?error= で戻る(4.2 から 4.7)。
+ * - 控え(サインインを始めたタブの印)と札は sessionStorage だけに置く。控えはサーバーへ
+ *   ハッシュだけを送り、札に替える時に控えそのものを送って、同じタブである事を確かめる。
+ * - サーバーから来た文字は textContent で入れる(12 章)。
  *
  * 前半は DOM に頼らない純粋な関数で、node からも読める(tests/sitebuild/test_madoguchi_js.py)。
  */
@@ -15,25 +16,22 @@
   "use strict";
 
   var TOKEN_KEY = "madoguchi.token";
-  var CONTROL_KEY = "madoguchi.oauth2";
+  var HIKAE_KEY = "madoguchi.hikae";
   var SHEET_FORMAT = "digitalkey-shoukai/1";
-  var LIST_PER_PAGE = 50;
-  var APPLE_WAIT_MS = 5 * 60 * 1000;
+  var LIMITS = { subject: 200, body: 5000 };
+  var PROVIDER_LABELS = { google: "Google", apple: "Apple" };
 
   var TEXT = {
     network: "窓口につながりません。しばらくしてから、もう一度試してください",
     badSend: "送れませんでした。種類、件名、本文を確かめてください",
     signInAgain: "サインインし直してください",
+    restart: "サインインをやり直してください。もう一度ボタンを押してください",
     tooMany: "続けて送りすぎました。しばらく待ってから、もう一度試してください",
+    tooLong: "長すぎて送れませんでした",
     noControl: "サインインの控えがありません。もう一度ボタンを押してください",
     cancelled: "サインインが取り消されたか、うまくいきませんでした。もう一度ボタンを押してください",
-    mismatch: "サインインの確かめが合いません。もう一度ボタンを押してください",
-    signInFailed: "サインインできませんでした",
+    signInFailed: "サインインできませんでした。もう一度ボタンを押してください",
     preparing: "今はサインインを用意している所です。",
-    popupBlocked: "ブラウザがサインインの窓を止めました。この頁のポップアップを許してから、もう一度押してください",
-    noEventSource: "このブラウザでは Apple のサインインを使えません",
-    timeout: "時間が切れました。もう一度押してください",
-    disconnected: "つながりが切れました。もう一度押してください",
     sent: "送りました。返事は、サインインに使ったメールアドレスに送ります(返事が要る時)",
     empty: "件名と本文を書いてください",
     noItems: "まだ送った物はありません",
@@ -48,113 +46,133 @@
   // ---------------------------------------------------------------------
 
   /** 戻り先: 今の origin と、path の末尾の index.html を除いた物(4.2)。 */
-  function redirectURLFrom(origin, pathname) {
+  function returnURLFrom(origin, pathname) {
     return origin + String(pathname).replace(/index\.html$/, "");
   }
 
-  /** 基の URL(data-pb の値)の末尾の / を除く。 */
+  /** 基の URL(data-madoguchi の値)の末尾の / を除く。 */
   function baseFrom(value) {
     return String(value || "").replace(/\/+$/, "");
   }
 
+  /** バイトの列を小文字の 16 進にする。 */
+  function toHex(bytes) {
+    var out = "";
+    for (var i = 0; i < bytes.length; i++) out += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+    return out;
+  }
+
+  /** サーバーの /login/ の URL(4.2 の 3)。 */
+  function loginURL(base, name, returnURL, bind) {
+    return base + "/login/" + encodeURIComponent(name) + "?next=" + encodeURIComponent(returnURL) +
+      "&bind=" + encodeURIComponent(bind);
+  }
+
   /**
-   * 頁の URL から、提供者からの戻りを読む(4.2 の「戻ってきた時」の 1 と 2)。
-   * code、state、error のどれも無ければ isReturn は偽。
-   * cleanURL は問いの部分を全部除いた URL(この頁は自分の問いを使わないので、
-   * 提供者が付けた scope、authuser、prompt なども一緒に消える)。
+   * 頁の URL から、サーバーからの戻りを読む(4.7 の 1)。code と error のどちらも無ければ isReturn は偽。
+   * cleanURL は code と error を除いた URL。
    */
   function readReturn(href) {
     var u = new URL(href);
-    var p = u.searchParams;
-    var code = p.get("code");
-    var state = p.get("state");
-    var error = p.get("error");
+    var code = u.searchParams.get("code");
+    var error = u.searchParams.get("error");
+    u.searchParams.delete("code");
+    u.searchParams.delete("error");
+    var q = u.searchParams.toString();
     return {
-      isReturn: code !== null || state !== null || error !== null,
+      isReturn: code !== null || error !== null,
       code: code,
-      state: state,
       error: error,
-      cleanURL: u.origin + u.pathname + u.hash
+      cleanURL: u.origin + u.pathname + (q ? "?" + q : "") + u.hash
     };
   }
 
   /**
-   * 戻りと控えを照らし合わせる(4.2 の「戻ってきた時」の 4 と 5)。
-   * 通れば {ok: true, body}(auth-with-oauth2 に送る本文)、通らなければ {ok: false, message}。
+   * 戻りと控えを照らし合わせる(4.7 の 4)。error を先に見る。
+   * 通れば {ok: true, body}(/api/session に送る本文)、通らなければ {ok: false, message}。
    */
-  function checkReturn(ret, control) {
-    if (!control || typeof control !== "object" || !control.state || !control.codeVerifier) {
-      return { ok: false, message: TEXT.noControl };
-    }
-    if (ret.error) {
-      return { ok: false, message: TEXT.cancelled };
-    }
-    if (!ret.code || ret.state !== control.state) {
-      return { ok: false, message: TEXT.mismatch };
-    }
-    return {
-      ok: true,
-      body: {
-        provider: control.name,
-        code: ret.code,
-        codeVerifier: control.codeVerifier,
-        redirectURL: control.redirectURL
-      }
-    };
+  function checkReturn(ret, verifier) {
+    if (ret.error === "cancel") return { ok: false, message: TEXT.cancelled };
+    if (ret.error) return { ok: false, message: TEXT.signInFailed };
+    if (typeof verifier !== "string" || !verifier) return { ok: false, message: TEXT.noControl };
+    if (!ret.code) return { ok: false, message: TEXT.signInFailed };
+    return { ok: true, body: { code: ret.code, verifier: verifier } };
   }
 
-  /** 控えの文字列を読む。壊れていれば null。 */
-  function parseControl(raw) {
-    if (!raw) return null;
-    try {
-      var c = JSON.parse(raw);
-      return c && typeof c === "object" ? c : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  /** auth-methods の応答から、ボタンにする提供者の列 [{name, label}] を作る(5.3)。 */
-  function providerButtons(methods) {
-    var o = methods && methods.oauth2;
-    if (!o || !o.enabled || !Array.isArray(o.providers)) return [];
+  /** /api/config の応答から、ボタンにする提供者の列 [{name, label}] を作る(5.3)。知らない名前は除く。 */
+  function providerButtons(config) {
+    var ps = config && Array.isArray(config.providers) ? config.providers : [];
     var out = [];
-    for (var i = 0; i < o.providers.length; i++) {
-      var p = o.providers[i];
-      if (!p || typeof p.name !== "string" || !p.name) continue;
-      var shown = typeof p.displayName === "string" && p.displayName ? p.displayName : p.name;
-      out.push({ name: p.name, label: shown + " でサインイン" });
+    for (var i = 0; i < ps.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(PROVIDER_LABELS, ps[i])) continue;
+      out.push({ name: ps[i], label: PROVIDER_LABELS[ps[i]] + " でサインイン" });
     }
     return out;
   }
 
-  /** 失敗の応答を頁の文にする(4.6)。status 0 はネットワークの失敗。 */
+  /** /api/config の limits(無い・読めない値は頁の既定)。 */
+  function limitsFrom(config) {
+    var l = config && config.limits;
+    function pick(k) {
+      var v = l && l[k];
+      return typeof v === "number" && v > 0 && Math.floor(v) === v ? v : LIMITS[k];
+    }
+    return { subject: pick("subject"), body: pick("body") };
+  }
+
+  /** /api/config の kinds(文字の列でなければ null)。 */
+  function kindsFrom(config) {
+    var k = config && config.kinds;
+    if (!Array.isArray(k) || !k.length) return null;
+    for (var i = 0; i < k.length; i++) {
+      if (typeof k[i] !== "string" || !k[i]) return null;
+    }
+    return k.slice();
+  }
+
+  /** 失敗の応答を頁の文にする(4.9)。status 0 はネットワークの失敗。 */
   function errorMessage(status, op) {
     if (status === 0) return TEXT.network;
-    if (status === 400 && op === "send") return TEXT.badSend;
-    if (status === 401 || status === 403) return TEXT.signInAgain;
+    if (status === 422 && op === "send") return TEXT.badSend;
+    if (status === 401) return TEXT.signInAgain;
+    if (status === 413) return TEXT.tooLong;
     if (status === 429) return TEXT.tooMany;
     return "うまくいきませんでした(" + status + ")";
   }
 
-  function pad2(n) {
-    return (n < 10 ? "0" : "") + n;
-  }
-
-  /** PocketBase の日時(UTC の "YYYY-MM-DD HH:MM:SS.sssZ")を、地方時の "YYYY-MM-DD HH:MM" にする。 */
-  function formatCreated(s) {
-    if (typeof s !== "string" || !s) return "";
-    var d = new Date(s.replace(" ", "T"));
-    if (isNaN(d.getTime())) return s;
-    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
-      " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  /** 422 の応答の detail(日本語の文の列)。列でなければ空。 */
+  function detailLines(data) {
+    var d = data && data.detail;
+    if (!Array.isArray(d)) return [];
+    return d.filter(function (x) { return typeof x === "string" && x; });
   }
 
   function str(v) {
     return v === null || v === undefined ? "" : String(v);
   }
 
-  /** 問い合わせの一覧の応答の items を、表示する文字の列にする(5.4)。 */
+  /** 上の帯の文(5.4)。 */
+  function whoText(me) {
+    me = me || {};
+    if (me.email) return str(me.email) + " でサインインしています";
+    var p = PROVIDER_LABELS[me.provider] || str(me.provider);
+    return p + " でサインインしています(メールアドレスは受け取っていません)";
+  }
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  /** サーバーの日時(UTC の "YYYY-MM-DDTHH:MM:SSZ")を、地方時の "YYYY-MM-DD HH:MM" にする。 */
+  function formatCreated(s) {
+    if (typeof s !== "string" || !s) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return s;
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+      " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  /** 問い合わせの一覧の応答を、表示する文字の列にする(5.4)。 */
   function toiawaseRows(items) {
     if (!Array.isArray(items)) return [];
     return items.map(function (it) {
@@ -184,28 +202,20 @@
     };
   }
 
-  /** 送る本文を作る。件名か本文が空なら null(5.4、4.5)。 */
-  function toiawaseBody(ownerId, kind, subject, body, reply) {
+  /** 送る本文を作る。件名か本文が空なら null。扱い(status)はサーバーが入れる(4.8)。 */
+  function toiawaseBody(kind, subject, body, reply) {
     if (!String(subject).trim() || !String(body).trim()) return null;
-    return {
-      owner: ownerId,
-      kind: kind,
-      subject: subject,
-      body: body,
-      reply: !!reply,
-      status: "新しい"
-    };
+    return { kind: kind, subject: subject, body: body, reply: !!reply };
   }
 
   /**
-   * 照会用のコピーの一覧の items から、表示の形を作る(5.5)。
+   * /api/shoukai の copy から、表示の形を作る(5.5)。
    * {state: "none"}、{state: "unreadable"}、{state: "ok", madeAt, issuer, perms, keys} のどれか。
    * perms と keys は、表の一行ずつの文字の列。
    */
-  function sheetView(items) {
-    if (!Array.isArray(items) || items.length === 0 || !items[0]) return { state: "none" };
-    var rec = items[0];
-    var sheet = rec.sheet;
+  function sheetView(copy) {
+    if (!copy || typeof copy !== "object") return { state: "none" };
+    var sheet = copy.sheet;
     if (!sheet || typeof sheet !== "object" || sheet["形式"] !== SHEET_FORMAT) {
       return { state: "unreadable" };
     }
@@ -213,8 +223,8 @@
     var keys = Array.isArray(sheet["鍵"]) ? sheet["鍵"] : [];
     return {
       state: "ok",
-      madeAt: str(rec.made_at),
-      issuer: str(rec.issuer),
+      madeAt: str(copy.made_at),
+      issuer: str(copy.issuer),
       perms: perms.map(function (p) {
         p = p || {};
         return [str(p["番号"]), str(p["対象の種類"]), str(p["対象"]), str(p["開始"]),
@@ -229,59 +239,25 @@
     };
   }
 
-  /**
-   * URL の問いを置き換える(4.3 の 6)。PocketBase の JS SDK の _replaceQueryParams と同じ読み方と書き方。
-   * replacements の値が null なら、その問いを除く。
-   */
-  function replaceQueryParams(url, replacements) {
-    var q = url.indexOf("?");
-    var path = q >= 0 ? url.substring(0, q) : url;
-    var query = q >= 0 ? url.substring(q + 1) : "";
-    var params = {};
-    var order = [];
-    var parts = query.split("&");
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i] === "") continue;
-      var pair = parts[i].split("=");
-      var key = decodeURIComponent(pair.shift().replace(/\+/g, " "));
-      var value = decodeURIComponent(pair.join("=").replace(/\+/g, " "));
-      if (!Object.prototype.hasOwnProperty.call(params, key)) order.push(key);
-      params[key] = value;
-    }
-    for (var r in replacements) {
-      if (!Object.prototype.hasOwnProperty.call(replacements, r)) continue;
-      if (replacements[r] === null || replacements[r] === undefined) {
-        delete params[r];
-      } else {
-        if (!Object.prototype.hasOwnProperty.call(params, r)) order.push(r);
-        params[r] = String(replacements[r]);
-      }
-    }
-    var out = [];
-    for (var j = 0; j < order.length; j++) {
-      var k = order[j];
-      if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
-      out.push(encodeURIComponent(k.replace(/%20/g, "+")) + "=" +
-        encodeURIComponent(params[k].replace(/%20/g, "+")));
-    }
-    return out.length ? path + "?" + out.join("&") : path;
-  }
-
   var pure = {
     TEXT: TEXT,
-    redirectURLFrom: redirectURLFrom,
+    returnURLFrom: returnURLFrom,
     baseFrom: baseFrom,
+    toHex: toHex,
+    loginURL: loginURL,
     readReturn: readReturn,
     checkReturn: checkReturn,
-    parseControl: parseControl,
     providerButtons: providerButtons,
+    limitsFrom: limitsFrom,
+    kindsFrom: kindsFrom,
     errorMessage: errorMessage,
+    detailLines: detailLines,
+    whoText: whoText,
     formatCreated: formatCreated,
     toiawaseRows: toiawaseRows,
     deleteControls: deleteControls,
     toiawaseBody: toiawaseBody,
-    sheetView: sheetView,
-    replaceQueryParams: replaceQueryParams
+    sheetView: sheetView
   };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -298,7 +274,9 @@
       if (typeof window.fetch !== "function") return false;
       if (typeof window.Promise !== "function") return false;
       if (typeof window.URL !== "function") return false;
+      if (typeof window.TextEncoder !== "function") return false;
       if (!window.history || typeof window.history.replaceState !== "function") return false;
+      if (!window.crypto || !window.crypto.subtle || typeof window.crypto.getRandomValues !== "function") return false;
       if (!window.sessionStorage) return false;
       window.sessionStorage.getItem(TOKEN_KEY);
       return true;
@@ -307,12 +285,12 @@
     }
   }
 
-  var main = document.querySelector("main[data-pb]");
+  var main = document.querySelector("main[data-madoguchi]");
   if (!main || !supported()) return;
 
-  var B = baseFrom(main.getAttribute("data-pb"));
+  var B = baseFrom(main.getAttribute("data-madoguchi"));
   var store = window.sessionStorage;
-  var record = null; // users のレコード。頁を描く間だけ持つ
+  var config = null; // /api/config の応答
 
   function $(id) {
     return document.getElementById(id);
@@ -326,7 +304,7 @@
     preparing: $("madoguchi-preparing"),
     preparingText: $("madoguchi-preparing-text"),
     app: $("madoguchi-app"),
-    email: $("madoguchi-email"),
+    who: $("madoguchi-who"),
     signout: $("madoguchi-signout"),
     status: $("madoguchi-status"),
     form: $("madoguchi-form"),
@@ -355,40 +333,44 @@
     node.textContent = text || "";
   }
 
-  // --- API ---
+  // --- 札と控え ---
 
-  function getToken() {
+  function getItem(key) {
     try {
-      return store.getItem(TOKEN_KEY);
+      return store.getItem(key);
     } catch (e) {
       return null;
     }
   }
 
-  function setToken(t) {
+  function setItem(key, value) {
     try {
-      store.setItem(TOKEN_KEY, t);
-    } catch (e) { /* 置けない時は、この頁を開いている間だけ使える */ }
+      store.setItem(key, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
-  function dropToken() {
+  function dropItem(key) {
     try {
-      store.removeItem(TOKEN_KEY);
+      store.removeItem(key);
     } catch (e) { /* 何もしない */ }
   }
 
-  /** PocketBase を呼ぶ。{status, data}。ネットワークの失敗は status 0。 */
+  // --- API ---
+
+  /** 窓口のサーバーを呼ぶ。{status, data}。ネットワークの失敗は status 0。 */
   function api(method, path, body, withToken) {
     var headers = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (withToken) {
-      var t = getToken();
-      if (t) headers["Authorization"] = t;
+      var t = getItem(TOKEN_KEY);
+      if (t) headers["Authorization"] = "Bearer " + t;
     }
-    var init = { method: method, headers: headers, credentials: "omit", cache: "no-store" };
+    var init = { method: method, headers: headers, credentials: "omit", cache: "no-store", redirect: "error" };
     if (body !== undefined) init.body = JSON.stringify(body);
     return fetch(B + path, init).then(function (res) {
-      if (res.status === 204) return { status: 204, data: null };
       return res.text().then(function (txt) {
         var data = null;
         try {
@@ -403,31 +385,47 @@
     });
   }
 
-  function authMethods() {
-    return api("GET", "/api/collections/users/auth-methods?fields=mfa,otp,password,oauth2");
+  function loadConfig() {
+    if (config) return Promise.resolve({ status: 200, data: config });
+    return api("GET", "/api/config").then(function (r) {
+      if (r.status === 200 && r.data) {
+        config = r.data;
+        applyConfig(config);
+      }
+      return r;
+    });
+  }
+
+  /** 入力の欄の maxlength と種類を、サーバーの決まりに合わせる(4.1)。 */
+  function applyConfig(c) {
+    var l = limitsFrom(c);
+    el.subject.maxLength = l.subject;
+    el.body.maxLength = l.body;
+    var kinds = kindsFrom(c);
+    if (!kinds) return;
+    var now = [];
+    for (var i = 0; i < el.kind.options.length; i++) now.push(el.kind.options[i].value);
+    if (now.join("\n") === kinds.join("\n")) return;
+    clear(el.kind);
+    kinds.forEach(function (k) {
+      var o = make("option", k);
+      o.value = k;
+      el.kind.appendChild(o);
+    });
+    el.kind.value = kinds[0];
   }
 
   // --- 画面の切り替え ---
 
   function showSignin(message) {
-    record = null;
     el.app.hidden = true;
     el.signin.hidden = false;
     say(el.signinStatus, message);
-    loadProviders();
-  }
-
-  function needSignInAgain() {
-    dropToken();
-    showSignin(TEXT.signInAgain);
-  }
-
-  function loadProviders() {
     clear(el.providers);
     el.preparing.hidden = true;
-    return authMethods().then(function (r) {
+    loadConfig().then(function (r) {
       if (r.status !== 200 || !r.data) {
-        if (!el.signinStatus.textContent) say(el.signinStatus, r.status === 0 ? TEXT.network : errorMessage(r.status));
+        if (!el.signinStatus.textContent) say(el.signinStatus, errorMessage(r.status));
         return;
       }
       var list = providerButtons(r.data);
@@ -436,17 +434,20 @@
         el.preparing.hidden = false;
         return;
       }
+      clear(el.providers);
       list.forEach(function (p) {
         var b = make("button", p.label, "madoguchi-button");
         b.type = "button";
         b.setAttribute("data-provider", p.name);
-        b.addEventListener("click", function () {
-          if (p.name === "apple") signInApple(b);
-          else signInRedirect(p.name);
-        });
+        b.addEventListener("click", function () { signIn(p.name); });
         el.providers.appendChild(b);
       });
     });
+  }
+
+  function needSignInAgain() {
+    dropItem(TOKEN_KEY);
+    showSignin(TEXT.signInAgain);
   }
 
   function setProviderButtons(disabled) {
@@ -454,203 +455,89 @@
     for (var i = 0; i < bs.length; i++) bs[i].disabled = disabled;
   }
 
-  // --- 4.2 頁に戻ってくる形 ---
+  // --- 4.2 行く ---
 
-  function pickProvider(methods, name) {
-    var ps = methods && methods.oauth2 && Array.isArray(methods.oauth2.providers) ? methods.oauth2.providers : [];
-    for (var i = 0; i < ps.length; i++) {
-      if (ps[i] && ps[i].name === name) return ps[i];
-    }
-    return null;
-  }
-
-  function signInRedirect(name) {
+  function signIn(name) {
     setProviderButtons(true);
     say(el.signinStatus, "");
-    authMethods().then(function (r) {
-      var p = r.status === 200 ? pickProvider(r.data, name) : null;
-      if (!p || !p.authURL || !p.state || !p.codeVerifier) {
-        setProviderButtons(false);
-        say(el.signinStatus, r.status === 0 ? TEXT.network : TEXT.signInFailed);
-        return;
-      }
-      var redirectURL = redirectURLFrom(location.origin, location.pathname);
-      try {
-        store.setItem(CONTROL_KEY, JSON.stringify({
-          name: p.name, state: p.state, codeVerifier: p.codeVerifier, redirectURL: redirectURL
-        }));
-      } catch (e) {
-        setProviderButtons(false);
-        say(el.signinStatus, TEXT.signInFailed);
-        return;
-      }
-      location.assign(p.authURL + encodeURIComponent(redirectURL));
+    var bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    var verifier = toHex(bytes);
+    if (!setItem(HIKAE_KEY, verifier)) {
+      setProviderButtons(false);
+      say(el.signinStatus, TEXT.signInFailed);
+      return;
+    }
+    window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (h) {
+      var back = returnURLFrom(location.origin, location.pathname);
+      location.assign(loginURL(B, name, back, toHex(new Uint8Array(h))));
+    }, function () {
+      dropItem(HIKAE_KEY);
+      setProviderButtons(false);
+      say(el.signinStatus, TEXT.signInFailed);
     });
   }
 
-  /** 戻ってきた時。札を受けた時は true、戻りでない時と受けられなかった時は false(と文)。 */
+  // --- 4.7 戻ってきた時 ---
+
+  /** 札を受けた時は {token: true}、戻りでない時と受けられなかった時は {token: false, message}。 */
   function handleReturn() {
     var ret = readReturn(location.href);
     if (!ret.isReturn) return Promise.resolve({ token: false, message: "" });
-    // 札を受ける前に、アドレス欄と履歴から code と state を消す
+    // 札に替える前に、アドレス欄と履歴から code と error を消す
     history.replaceState(null, "", ret.cleanURL);
-    var control = null;
-    try {
-      control = parseControl(store.getItem(CONTROL_KEY));
-      store.removeItem(CONTROL_KEY);
-    } catch (e) {
-      control = null;
-    }
-    var check = checkReturn(ret, control);
+    var verifier = getItem(HIKAE_KEY);
+    dropItem(HIKAE_KEY);
+    var check = checkReturn(ret, verifier);
     if (!check.ok) return Promise.resolve({ token: false, message: check.message });
-    return exchange(check.body);
-  }
-
-  /** auth-with-oauth2 で札を受ける(4.2 の 5、4.3 の 9)。 */
-  function exchange(body) {
-    return api("POST", "/api/collections/users/auth-with-oauth2", body).then(function (r) {
-      if (r.status === 200 && r.data && r.data.token && r.data.record) {
-        setToken(r.data.token);
-        record = r.data.record;
+    return api("POST", "/api/session", check.body).then(function (r) {
+      if (r.status === 200 && r.data && typeof r.data.token === "string" && r.data.token) {
+        setItem(TOKEN_KEY, r.data.token);
         return { token: true, message: "" };
       }
-      return { token: false, message: r.status === 0 ? TEXT.network : TEXT.signInFailed };
-    });
-  }
-
-  // --- 4.3 全部を一度に行う形(apple の時だけ) ---
-
-  function signInApple(button) {
-    say(el.signinStatus, "");
-    if (typeof window.EventSource !== "function") {
-      say(el.signinStatus, TEXT.noEventSource);
-      return;
-    }
-    // await より前に窓を開ける(Safari は非同期の処理の後に開いた窓を止める)
-    var popup = window.open("", "madoguchi_signin", "width=520,height=680");
-    if (!popup) {
-      say(el.signinStatus, TEXT.popupBlocked);
-      return;
-    }
-    setProviderButtons(true);
-    var es = null;
-    var timer = null;
-    var done = false;
-
-    function finish(message) {
-      if (done) return;
-      done = true;
-      if (timer) clearTimeout(timer);
-      if (es) es.close();
-      try {
-        popup.close();
-      } catch (e) { /* 閉じられない時は本人が閉じる */ }
-      setProviderButtons(false);
-      if (message) say(el.signinStatus, message);
-    }
-
-    authMethods().then(function (r) {
-      var p = r.status === 200 ? pickProvider(r.data, "apple") : null;
-      if (!p || !p.authURL || !p.codeVerifier) {
-        finish(r.status === 0 ? TEXT.network : TEXT.signInFailed);
-        return;
-      }
-      var redirectURL = B + "/api/oauth2-redirect";
-      var clientId = "";
-      es = new EventSource(B + "/api/realtime");
-      timer = setTimeout(function () { finish(TEXT.timeout); }, APPLE_WAIT_MS);
-      es.onerror = function () { finish(TEXT.disconnected); };
-      es.addEventListener("PB_CONNECT", function (ev) {
-        if (clientId || done) return;
-        var d = null;
-        try {
-          d = JSON.parse(ev.data);
-        } catch (e) {
-          d = null;
-        }
-        if (!d || !d.clientId) {
-          finish(TEXT.signInFailed);
-          return;
-        }
-        clientId = d.clientId;
-        api("POST", "/api/realtime", { clientId: clientId, subscriptions: ["@oauth2"] }).then(function (s) {
-          if (done) return;
-          if (s.status !== 204) {
-            finish(s.status === 0 ? TEXT.network : TEXT.signInFailed);
-            return;
-          }
-          var url = replaceQueryParams(p.authURL + redirectURL, { state: clientId });
-          try {
-            popup.location.href = url;
-          } catch (e) {
-            finish(TEXT.signInFailed);
-          }
-        });
-      });
-      es.addEventListener("@oauth2", function (ev) {
-        if (done) return;
-        var d = null;
-        try {
-          d = JSON.parse(ev.data);
-        } catch (e) {
-          d = null;
-        }
-        if (!d || d.state !== clientId || d.error || !d.code) {
-          finish(TEXT.signInFailed);
-          return;
-        }
-        var body = { provider: "apple", code: d.code, codeVerifier: p.codeVerifier, redirectURL: redirectURL };
-        finish("");
-        exchange(body).then(function (x) {
-          if (x.token) showApp();
-          else say(el.signinStatus, x.message);
-        });
-      });
+      if (r.status === 400) return { token: false, message: TEXT.restart };
+      return { token: false, message: errorMessage(r.status) };
     });
   }
 
   // --- サインインの後 ---
 
-  function refresh() {
-    return api("POST", "/api/collections/users/auth-refresh", undefined, true).then(function (r) {
-      if (r.status === 200 && r.data && r.data.token && r.data.record) {
-        setToken(r.data.token);
-        record = r.data.record;
-        return { ok: true };
+  function enter(message) {
+    return api("GET", "/api/me", undefined, true).then(function (r) {
+      if (r.status === 200 && r.data && r.data.number) {
+        showApp(r.data);
+        return;
       }
-      if (r.status === 401 || r.status === 403 || r.status === 404) {
-        dropToken();
-        return { ok: false, message: "" };
+      if (r.status === 401) {
+        dropItem(TOKEN_KEY);
+        showSignin(message || "");
+        return;
       }
-      return { ok: false, message: r.status === 0 ? TEXT.network : errorMessage(r.status) };
+      showSignin(message || errorMessage(r.status));
     });
   }
 
-  function showApp() {
+  function showApp(me) {
     el.signin.hidden = true;
     el.app.hidden = false;
-    say(el.email, str(record.email));
-    say(el.number, str(record.id));
+    say(el.who, whoText(me));
+    say(el.number, str(me.number));
     say(el.status, "");
+    loadConfig();
     loadList();
     loadSheet();
   }
 
-  function cell(tag, text) {
-    return make(tag, text);
-  }
-
   function loadList() {
-    return api("GET", "/api/collections/toiawase/records?sort=-created&perPage=" + LIST_PER_PAGE + "&skipTotal=1",
-      undefined, true).then(function (r) {
-      if (r.status === 401 || r.status === 403) return needSignInAgain();
+    return api("GET", "/api/toiawase", undefined, true).then(function (r) {
+      if (r.status === 401) return needSignInAgain();
       pendingDelete = null;
       clear(el.list);
-      if (r.status !== 200 || !r.data) {
+      if (r.status !== 200 || !Array.isArray(r.data)) {
         el.list.appendChild(make("p", errorMessage(r.status), "note"));
         return;
       }
-      var rows = toiawaseRows(r.data.items);
+      var rows = toiawaseRows(r.data);
       if (!rows.length) {
         el.list.appendChild(make("p", TEXT.noItems, "note"));
         return;
@@ -722,9 +609,9 @@
   function removeItem(id, node) {
     var bs = node.querySelectorAll("button");
     for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
-    api("DELETE", "/api/collections/toiawase/records/" + encodeURIComponent(id), undefined, true).then(function (r) {
-      if (r.status === 401 || r.status === 403) return needSignInAgain();
-      if (r.status === 204 || r.status === 404) return loadList();
+    api("DELETE", "/api/toiawase/" + encodeURIComponent(id), undefined, true).then(function (r) {
+      if (r.status === 401) return needSignInAgain();
+      if (r.status === 200 || r.status === 404) return loadList();
       renderDelete(node, id, false);
       say(el.status, errorMessage(r.status));
     });
@@ -735,13 +622,13 @@
     var t = make("table", null, "madoguchi-table");
     var thead = make("thead");
     var tr = make("tr");
-    headers.forEach(function (h) { tr.appendChild(cell("th", h)); });
+    headers.forEach(function (h) { tr.appendChild(make("th", h)); });
     thead.appendChild(tr);
     t.appendChild(thead);
     var tbody = make("tbody");
     rows.forEach(function (row) {
       var r = make("tr");
-      row.forEach(function (v) { r.appendChild(cell("td", v)); });
+      row.forEach(function (v) { r.appendChild(make("td", v)); });
       tbody.appendChild(r);
     });
     t.appendChild(tbody);
@@ -750,14 +637,14 @@
   }
 
   function loadSheet() {
-    return api("GET", "/api/collections/shoukai/records?perPage=1", undefined, true).then(function (r) {
-      if (r.status === 401 || r.status === 403) return needSignInAgain();
+    return api("GET", "/api/shoukai", undefined, true).then(function (r) {
+      if (r.status === 401) return needSignInAgain();
       clear(el.sheet);
       if (r.status !== 200 || !r.data) {
         el.sheet.appendChild(make("p", errorMessage(r.status), "note"));
         return;
       }
-      var v = sheetView(r.data.items);
+      var v = sheetView(r.data.copy);
       if (v.state === "none") {
         el.sheet.appendChild(make("p", TEXT.notLinked));
         return;
@@ -789,34 +676,38 @@
   function onSubmit(ev) {
     ev.preventDefault();
     cancelPendingDelete();
-    if (!record) return;
-    var body = toiawaseBody(record.id, el.kind.value, el.subject.value, el.body.value, el.reply.checked);
+    var body = toiawaseBody(el.kind.value, el.subject.value, el.body.value, el.reply.checked);
     if (!body) {
       say(el.status, TEXT.empty);
       return;
     }
     el.send.disabled = true;
     say(el.status, "");
-    api("POST", "/api/collections/toiawase/records", body, true).then(function (r) {
+    api("POST", "/api/toiawase", body, true).then(function (r) {
       el.send.disabled = false;
-      if (r.status === 401 || r.status === 403) return needSignInAgain();
+      if (r.status === 401) return needSignInAgain();
       if (r.status === 200) {
         say(el.status, TEXT.sent);
         el.subject.value = "";
         el.body.value = "";
-        el.kind.value = "質問";
+        el.kind.selectedIndex = 0;
         el.reply.checked = true;
         loadList();
         return;
       }
-      say(el.status, errorMessage(r.status, "send"));
+      var lines = r.status === 422 ? detailLines(r.data) : [];
+      say(el.status, [errorMessage(r.status, "send")].concat(lines).join("。"));
     });
   }
 
   function signOut() {
     pendingDelete = null;
-    dropToken();
-    showSignin("");
+    el.signout.disabled = true;
+    api("POST", "/api/logout", undefined, true).then(function () {
+      el.signout.disabled = false;
+      dropItem(TOKEN_KEY);
+      showSignin("");
+    });
   }
 
   // --- 始まり ---
@@ -826,17 +717,10 @@
   el.signout.addEventListener("click", signOut);
 
   handleReturn().then(function (ret) {
-    if (ret.token) {
-      showApp();
+    if (ret.token || getItem(TOKEN_KEY)) {
+      enter(ret.message);
       return;
     }
-    if (!getToken()) {
-      showSignin(ret.message);
-      return;
-    }
-    refresh().then(function (x) {
-      if (x.ok) showApp();
-      else showSignin(ret.message || x.message);
-    });
+    showSignin(ret.message);
   });
 })();
