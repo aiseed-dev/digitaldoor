@@ -146,15 +146,17 @@ box(.78, .88, .012, M.glass, 1.35, 1.45, .012);
 for (let i = 0; i < 8; i++) box(.012, 1.0, .012, M.alu, 1.0 + i * .1, 1.45, .055);
 box(.86, .016, .016, M.alu, 1.35, 1.78, .055); box(.86, .016, .016, M.alu, 1.35, 1.12, .055);
 
-// ドアホン(リーダーを兼ねる)と表札
-const readerBody = box(.11, .17, .028, M.reader, -.66, 1.38, .014, null, { edge: true });
+// ドアホンと表札
+box(.11, .17, .028, M.phoneBody, -.66, 1.38, .014, null, { edge: true });
 cyl(.012, .006, M.dark, -.66, 1.435, .03);
-cyl(.011, .006, M.metal, -.66, 1.318, .03);
+cyl(.013, .006, M.metal, -.66, 1.335, .03);
 for (let i = 0; i < 3; i++) box(.05, .003, .002, M.dark, -.66, 1.405 - i * .008, .029, null, { cast: false });
+// リーダー(ドア枠の、取っ手の側に付ける)
+box(.036, .13, .012, M.reader, -.4475, 1.14, .018, null, { edge: true });
 const ringMat = new THREE.MeshBasicMaterial({ color: col('#8d98a5') });
-const ring = new THREE.Mesh(new THREE.TorusGeometry(.019, .0035, 10, 40), ringMat);
-ring.position.set(-.66, 1.365, .03); world.add(ring);
-const readerPos = V(-.66, 1.365, .03);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.012, .0026, 10, 40), ringMat);
+ring.position.set(-.4475, 1.15, .025); world.add(ring);
+const readerPos = V(-.4475, 1.15, .025);
 const plate = mat({ map: tex(128, 52, (g, w, h) => { g.fillStyle = '#e9e7e1'; g.fillRect(0, 0, w, h); g.fillStyle = '#23282d'; g.font = '600 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('301', w / 2, h / 2 + 2); }), roughness: .5 });
 box(.11, .045, .006, plate, -.66, 1.53, .003, null, { edge: true });
 
@@ -207,8 +209,8 @@ function line(points, m, parent) {
   if (m.isLineDashedMaterial) l.computeLineDistances();
   l.renderOrder = 5; (parent || world).add(l); return l;
 }
-const issuePos = V(1.25, 2.28, .45), bizPos = V(1.3, .62, .5), tapPos = V(-.655, 1.33, .085);
-const pathReaderCtrl = [readerPos.clone(), V(-.66, 1.365, -.2), V(-.66, 2.17, -.2), ctrlPos.clone()];
+const issuePos = V(1.25, 2.28, .45), bizPos = V(1.3, .62, .5), tapPos = V(-.455, 1.12, .085);
+const pathReaderCtrl = [readerPos.clone(), V(-.4475, 1.15, -.09), V(-.4475, 2.0225, -.09), V(0, 2.0225, -.09), ctrlPos.clone()] /* 線は枠の中を通す */;
 const pathCtrlHinge = [ctrlPos.clone(), V(.44, 2.17, -.204), V(.44, 1.05, -.204), V(.40, 1.05, -.045)];
 line(pathReaderCtrl, wireMat); line(pathCtrlHinge, wireMat);
 line([V(0, 1.05, 0), V(-.745, 1.05, 0)], wireMat, hinge);
@@ -332,11 +334,12 @@ const bpShow = () => 1 - sstep(.2, .55, t), x3 = () => (t >= 1 ? xray : 0);
 lab('W 850', () => tmp.set(0, 2.37, 0), 'dim', bpShow);
 lab('H 2,000', () => tmp.set(.8, 1.0, 0), 'dim l', bpShow);
 lab('ドアホン', () => tmp.set(-.66, 1.38, 0), 'note', bpShow);
+lab('リーダー', () => tmp.set(-.4475, 1.14, 0), 'note', bpShow);
 lab('ドアポスト', () => tmp.set(-.3, .9, 0), 'note', bpShow);
 lab('メーターボックス', () => tmp.set(-1.45, 1.2, 0), 'note', bpShow);
 lab('面格子', () => tmp.set(1.35, 1.45, 0), 'note', bpShow);
 const L = {
-  reader: lab('ドアホン(リーダー)', () => tmp.copy(readerPos), '', x3),
+  reader: lab('リーダー', () => tmp.copy(readerPos), 'r', x3),
   lock: lab('電子錠', () => lockCase.getWorldPosition(tmp), '', () => Math.max(x3(), insideK)),
   ctrl: lab('扉のコントローラ', () => tmp.copy(ctrlPos), '', () => Math.max(x3(), insideK)),
   issue: lab('鍵の発行(管理者の手元)', () => tmp.copy(issuePos), 'b', () => (t >= 1 ? Math.max(xray, linkOp) : 0)),
@@ -551,7 +554,7 @@ $('#b-xray').addEventListener('click', () => {
 });
 $('#b-walk').addEventListener('click', () => play(null, async () => { await ensure3D(); if (inside) await leave(); else await enter(); }));
 const about = {
-  reader: ['ドアホン', '来た人を映し、鍵を読み取ります', M.reader], lock: ['電子錠', 'かんぬきを動かします。物理キーも非常用に残します', M.lock],
+  reader: ['リーダー', 'ドア枠に付き、かざした鍵を読み取ります', M.reader], lock: ['電子錠', 'かんぬきを動かします。物理キーも非常用に残します', M.lock],
   ctrl: ['扉のコントローラ', '開けるかどうかを決め、署名つきで記録します', M.ctrl],
   issue: ['鍵の発行', '建物や住戸の持ち主が、自分の鍵で出します', null], biz: ['業務システムとの連携', '予約や名簿とつなぎ、扉の記録を受け取ります', null],
 };

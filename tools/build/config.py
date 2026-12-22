@@ -172,6 +172,8 @@ def asset_version() -> str:
 # 中身の sha256 の先頭 8 文字を付ける。中身を変えない three.min.js も同じ作りで、
 # バージョンが変わらない限り印も変わらない。
 PAGE_ASSETS = (
+    "css/top.css",
+    "js/top.js",
     "css/door3d.css",
     "js/door3d.js",
     "js/three.min.js",

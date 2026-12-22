@@ -51,6 +51,7 @@ from build.markdown import (
     sibling_exists,
     translation_exists,
 )
+from build.zu import figure
 from build.template_vars import (
     BOOK_SUBSERIES,
     custom_index_vars,
@@ -1895,7 +1896,7 @@ def _render_aiways_chapter_list(chapters, aiways_base: str, parts=None, lang="ja
                         '\n                <h2 class="aiways-part" style="'
                         "margin:2.6rem 0 0.6rem;padding-bottom:0.3rem;"
                         "border-bottom:1px solid var(--rule,#d4cdb8);"
-                        "color:var(--accent,#c8442a);font-size:1.05rem;"
+                        "font-size:1.05rem;"
                         'letter-spacing:0.04em;">' + pname + "</h2>\n"
                     )
         title = c.get("title", "")
@@ -2113,17 +2114,9 @@ def update_home_latest_posts(lang="ja", count=HOME_LATEST_COUNT):
         slug = p.get("slug", "")
         title = p.get("title", "")
         date = p.get("date", "")
-        description = p.get("description", "")
         cards.append(
-            f'                <a href="{blog_base}/{slug}/" class="article-link">\n'
-            f'                    <div class="activity-item">\n'
-            f'                        <div class="activity-number" style="font-size: 0.7rem;">{date}</div>\n'
-            f'                        <div class="activity-content">\n'
-            f'                            <h3>{title}</h3>\n'
-            f'                            <p>{description}</p>\n'
-            f'                        </div>\n'
-            f'                    </div>\n'
-            f'                </a>'
+            f'                <a href="{blog_base}/{slug}/" class="article-link">'
+            f'<time>{date}</time><h3>{title}</h3></a>'
         )
 
     home = config.SITE_ROOT / "html" / ("en/index.html" if is_en else "index.html")
@@ -2659,7 +2652,7 @@ def build_custom_index(sdef, lang="ja"):
                     <div class="activity-item fade-in">
                         <div class="activity-number">{c.get("number", "").strip(chr(34))}</div>
                         <div class="activity-content">
-                            <h3>{c.get("title", "")}{(' <span class="item-sub">— ' + c["subtitle"] + "</span>") if c.get("subtitle") else ""}</h3>
+                            <h3>{c.get("title", "")}{(' <span class="item-sub">' + c["subtitle"] + "</span>") if c.get("subtitle") else ""}</h3>
                             <p>{c.get("description", "")}</p>
                         </div>
                     </div>
@@ -2673,6 +2666,9 @@ def build_custom_index(sdef, lang="ja"):
         url_base=base,
         has_translation=bool(collect_custom_chapters(sdef, other)),
     )
+    # site.json のシリーズに "figure" があれば、一覧の上に図(articles/zu/)を置く
+    if lang == "ja" and sdef.get("figure"):
+        variables["index_figure_html"] = figure(sdef["figure"])
     out_file = (config.SITE_ROOT / "html"
                 / ("en/" + base if lang == "en" else base) / "index.html")
     out_file.parent.mkdir(parents=True, exist_ok=True)

@@ -12,6 +12,7 @@ from mdit_py_cjk_friendly import cjk_friendly
 # フロントマター解析は依存ゼロの frontmatter.py が正。ここでは
 # 従来の import 元(build.markdown.parse_frontmatter)を保つため再輸出する。
 from .frontmatter import parse_frontmatter  # noqa: F401
+from .zu import process_zu_blocks
 
 # CommonMark + tables (used for both article bodies and inline `:::highlight`)
 # 日本語 (CJK) と CommonMark の相性問題 (softbreak の不要な空白、
@@ -397,6 +398,7 @@ def render_body(body, source_path):
             _strip_leading_adoc_title(body), label=f"{source_path.parent.name}/{source_path.name}")
         html_out = _adoc_md().render(body)
         html_out = process_chain_blocks(html_out)
+        html_out = process_zu_blocks(html_out)
         html_out = _add_table_class(html_out)
     else:
         body = strip_leading_title(body)

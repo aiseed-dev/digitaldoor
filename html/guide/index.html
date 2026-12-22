@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://door.aiseed.dev/guide/">
     <link rel="alternate" hreflang="ja" href="https://door.aiseed.dev/guide/">
     
-    <link rel="stylesheet" href="../css/style.css?v=193e0497">
+    <link rel="stylesheet" href="../css/style.css?v=0e8bc0a5">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="alternate" type="application/rss+xml" title="デジタルドア" href="/feed.xml">
 </head>
@@ -21,6 +21,37 @@
     <main class="index">
         <h1>解説</h1>
         <p class="index-subtitle">扉と鍵の仕組み、鍵の管理、サイバー攻撃への備えを、順に説明します。</p>
+        <figure class="zu" aria-label="図 扉のどこの話か">
+<div class="zu-in">
+<div class="map">
+<svg class="tobira" viewBox="0 0 400 420" role="img" aria-label="玄関の扉。1 リーダーはドア枠、2 電子錠は扉の中、3 扉のコントローラは枠の上、4 鍵の発行と 5 業務システムは扉の外にある">
+<path d="M0 384h400v36H0z" fill="var(--rule)"/>
+<path d="M112 384V72h176v312h-16V104H128v280z" fill="#7d878f"/>
+<path d="M130 106h140v278H130z" fill="var(--blue)"/>
+<rect x="142" y="214" width="8" height="74" rx="4" fill="#e9edf0"/>
+<path d="M120 220V88h56M224 88h56v225h-82" fill="none" stroke="#dcecfb" stroke-width="3" stroke-dasharray=".1 7" stroke-linecap="round"/>
+<rect x="115" y="222" width="11" height="42" rx="3" fill="#fff" stroke="#13202e" stroke-width="1.5"/><circle cx="120.5" cy="233" r="2.8" fill="none" stroke="#17579c" stroke-width="1.8"/>
+<path d="M132 300h26v26h-26zM119 308h13v10h-13z" fill="#cfd6dc" stroke="#13202e" stroke-width="1.5"/>
+<rect x="178" y="76" width="44" height="22" rx="2" fill="#fff" stroke="#13202e" stroke-width="1.5"/><circle cx="213" cy="87" r="3" fill="#2fae74"/>
+<g fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"><path d="M46 78v130M226 82C270 40 300 46 326 58"/></g>
+<g transform="rotate(14 62 240)"><rect x="44" y="206" width="34" height="62" rx="5" fill="var(--ink)"/><rect x="48" y="212" width="26" height="50" rx="1" fill="#8fc0f3"/></g>
+<path d="M88 226q8 12 0 24M97 220q12 18 0 36" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+<g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"><circle cx="34" cy="52" r="11"/><path d="M45 52h27M64 52v9M72 52v7"/><path d="M332 34h34l12 12v40h-46zM342 54h24M342 66h24" stroke-linejoin="round"/></g>
+<g class="ban"><circle cx="98" cy="286" r="14"/><circle cx="184" cy="313" r="14"/><circle cx="200" cy="54" r="14"/><circle cx="82" cy="30" r="14"/><circle cx="355" cy="106" r="14"/>
+<text x="98" y="291">1</text><text x="184" y="318">2</text><text x="200" y="59">3</text><text x="82" y="35">4</text><text x="355" y="111">5</text></g>
+<path d="M107 276l8-12" stroke="var(--ink)" stroke-width="1.5"/><path d="M158 313h12" stroke="#fff" stroke-width="1.5"/>
+</svg>
+<ol>
+<li><b>ドアホンとリーダー</b><small><a href="/guide/aliro/">Aliroとは何か</a><a href="/guide/japanese-smart-lock-apps/">日本のスマートロックのアプリ</a></small></li>
+<li><b>電子錠</b><small><a href="/guide/what-a-smart-door-needs/">スマートドアの条件</a><a href="/guide/matter/">Matterとは何か</a></small></li>
+<li><b>扉のコントローラ</b><small><a href="/guide/open-specification/">仕様と参照実装</a><a href="/guide/resist-attacks/">サイバー攻撃に耐える扉</a></small></li>
+<li><b>鍵の発行</b><small><a href="/guide/phone-keys-for-houses-and-offices/">戸建てと事務所</a><a href="/guide/keys-for-lodging-and-rental-rooms/">宿泊と貸室</a><a href="/guide/keys-belong-to-managers/">鍵は管理者が持つ</a></small></li>
+<li><b>業務システムとの連携</b><small><a href="/guide/membership-card-on-phone/">会員証</a><a href="/guide/keys-without-collecting/">情報を集めない</a></small></li>
+</ol>
+</div>
+</div>
+<figcaption>解説が、扉のどこの話かを示した図です。全体は<a href="/guide/layers/">玄関まわりの技術を層に分けて見る</a>にあります。</figcaption>
+</figure>
 
         <section class="article-list">
             
@@ -28,7 +59,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">01</div>
                         <div class="activity-content">
-                            <h3>Matterとは何か <span class="item-sub">— 家庭用スマートホーム機器の共通規格と、業務用の扉に向かない理由</span></h3>
+                            <h3>Matterとは何か <span class="item-sub">家庭用スマートホーム機器の共通規格と、業務用の扉に向かない理由</span></h3>
                             <p>Matterは、家庭用のスマートホーム機器をメーカーを問わず接続するための共通規格です。登録の手順、電子錠(Door Lockクラスタ)の属性と命令、バージョンの変遷、実装の例を説明し、業務用の扉に適用しにくい三つの理由を解説します。</p>
                         </div>
                     </div>
@@ -38,7 +69,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">02</div>
                         <div class="activity-content">
-                            <h3>Aliroとは何か <span class="item-sub">— スマートフォンを鍵として使うための共通規格</span></h3>
+                            <h3>Aliroとは何か <span class="item-sub">スマートフォンを鍵として使うための共通規格</span></h3>
                             <p>Aliroは、スマートフォンやスマートウォッチを鍵として電子錠のリーダーに提示するための規格です。2026年2月に1.0が公開されました。規定している範囲と規定していない範囲、役割と鍵の仕組み、Matterでのリーダーの設定、認証とウォレットの状況、実装の例を解説します。</p>
                         </div>
                     </div>
@@ -48,7 +79,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">03</div>
                         <div class="activity-content">
-                            <h3>スマートドアに求められる条件 <span class="item-sub">— 物理鍵を廃止するための六つの条件と、リーダーの有力候補</span></h3>
+                            <h3>スマートドアに求められる条件 <span class="item-sub">物理鍵を廃止するための六つの条件と、リーダーの有力候補</span></h3>
                             <p>電子錠とリーダーとコントローラーを備えた扉が満たすべき六つの条件を解説します。ローカルで動作すること、錠を交換できること、リーダーを交換できること、記録を手元に置くこと、認証を一社に依存しないこと、認証手段を複数持つこと。あわせて、報道されているAppleの顔認証ドアホンを、事実と未確認情報に分けて整理します。</p>
                         </div>
                     </div>
@@ -58,7 +89,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">04</div>
                         <div class="activity-content">
-                            <h3>玄関まわりの技術を層に分けて見る <span class="item-sub">— 扉の製造から管理者まで、どの層が部品になり、どの層に責任が残るか</span></h3>
+                            <h3>玄関まわりの技術を層に分けて見る <span class="item-sub">扉の製造から管理者まで、どの層が部品になり、どの層に責任が残るか</span></h3>
                             <p>玄関まわりの技術を、扉の製造、電子錠、扉のコントローラ、ドアホン、スマートフォン、周辺機器、通信規格、鍵の発行、業務システムとの連携、業務システム、管理者の11層に分けて整理します。Apple、Google、Amazonの参入後に、どの層が買えばすむ部品になり、どの層に人の責任が残るかを説明します。</p>
                         </div>
                     </div>
@@ -68,7 +99,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">05</div>
                         <div class="activity-content">
-                            <h3>扉のコントローラの仕様と試験の道具を公開する <span class="item-sub">— 認証制度ではなく実用の仕様として。Matterが届かない業務用の扉のために</span></h3>
+                            <h3>扉のコントローラの仕様と試験の道具を公開する <span class="item-sub">認証制度ではなく実用の仕様として。Matterが届かない業務用の扉のために</span></h3>
                             <p>扉側コントローラの仕様と、仕様を確かめるための疑似の扉(Python、Apache-2.0)を公開します。仕様は「何を満たすか」だけを番号付きで書き、認証制度や会費は設けません。ローカルで動作すること、認証と監査を含むAPI、認証を一社に集中させないことを中核に据えます。料金は取りません。</p>
                         </div>
                     </div>
@@ -78,7 +109,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">06</div>
                         <div class="activity-content">
-                            <h3>スマートドアとスマートロックを作る人が集まる場所 <span class="item-sub">— 2026年10月の現状を、場の種類と層で整理する</span></h3>
+                            <h3>スマートドアとスマートロックを作る人が集まる場所 <span class="item-sub">2026年10月の現状を、場の種類と層で整理する</span></h3>
                             <p>スマートドアとスマートロックの開発に関わる人が、どこで仕様を決め、どこで実装を共有し、どこで話しているかを、規格団体、制度、各社の開発者向けの窓口、オープンソース、研究者の五つの場に分けて整理します。どの場も同じ項目で並べ、層ごとの表で空いている所を示します。</p>
                         </div>
                     </div>
@@ -88,7 +119,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">07</div>
                         <div class="activity-content">
-                            <h3>日本のスマートドアとスマートロックの現状 <span class="item-sub">— 業界団体、通信の規格、制度、各社の窓口、催しを、同じ見方で並べる</span></h3>
+                            <h3>日本のスマートドアとスマートロックの現状 <span class="item-sub">業界団体、通信の規格、制度、各社の窓口、催しを、同じ見方で並べる</span></h3>
                             <p>日本でスマートドアとスマートロックを作る人が、どこで仕様と制度に触れ、どこで話しているかを整理します。錠と扉の業界団体と防犯性能の高い建物部品、ECHONET Lite と JEM-A、JC-STAR、置き配の解錠、火災と避難の決まり、各社の開発者向けの窓口、催しを並べ、層ごとに空いている所を示します。</p>
                         </div>
                     </div>
@@ -98,7 +129,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">08</div>
                         <div class="activity-content">
-                            <h3>日本のスマートロックのアプリの現状と課題 <span class="item-sub">— Akerun、ビットキー、RemoteLOCK、美和ロック、ゴール、Qrio のアプリを同じ項目で並べる</span></h3>
+                            <h3>日本のスマートロックのアプリの現状と課題 <span class="item-sub">Akerun、ビットキー、RemoteLOCK、美和ロック、ゴール、Qrio のアプリを同じ項目で並べる</span></h3>
                             <p>日本で使われている六社のスマートロックのアプリを、ストアの数字、利用者の多い不満、会社の答え方、障害と終了の発表、ネットワークやクラウドが止まったときの動きで並べます。共通する課題は、近くで開ける無線の不安定さ、クラウドとアカウントへの依存、錠より短いアプリの寿命、選べない利用者、直したことの伝わらなさです。</p>
                         </div>
                     </div>
@@ -108,7 +139,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">09</div>
                         <div class="activity-content">
-                            <h3>業者に預けた鍵と権限 <span class="item-sub">— 一つの業者が破られると、多くの顧客に届く。2025年から2026年の五つの件と、扉への当てはめ</span></h3>
+                            <h3>業者に預けた鍵と権限 <span class="item-sub">一つの業者が破られると、多くの顧客に届く。2025年から2026年の五つの件と、扉への当てはめ</span></h3>
                             <p>ConnectWise Cloud Backup、OpenCode Console、CVE-2026-99999(PwnEscape)、Commvault Metallic、Salesloft Drift の五つの件を、業者が顧客の鍵や権限を預かる形と、他人と同じサーバーを使う形の二つに分けて並べます。共通するのは、預けた物が一か所に集まり、顧客の側では防げず、止める手段が大きいことです。クラウド型のスマートロックに当てはめ、このサイトの要求仕様が何を求めているかを示します。</p>
                         </div>
                     </div>
@@ -118,7 +149,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">10</div>
                         <div class="activity-content">
-                            <h3>自分で持つべき人と物 <span class="item-sub">— デジタルの扉を作る会社と、使う運営者のために。業者に任せてよい所と、手放せない所</span></h3>
+                            <h3>自分で持つべき人と物 <span class="item-sub">デジタルの扉を作る会社と、使う運営者のために。業者に任せてよい所と、手放せない所</span></h3>
                             <p>デジタルの扉は、売ったら終わりの物ではありません。鍵の発行と失効、更新、脆弱性への対応を、扉が付いている間ずっと続けます。扉の製造者が社内に置くべき役と、民泊などの運営者が手元に持つべき物を並べ、AI に任せられる所と人が決める所を分けます。サーバーを借りず、自社でも役割ごとに小さなコンピューターへ分ける置き方と、人の育て方も書きます。</p>
                         </div>
                     </div>
@@ -128,7 +159,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">11</div>
                         <div class="activity-content">
-                            <h3>AI の時代に、委託をやめて自社で育てる <span class="item-sub">— AI で攻撃が増えるから委託は危なくなり、AI があるから自社で持てるようになった</span></h3>
+                            <h3>AI の時代に、委託をやめて自社で育てる <span class="item-sub">AI で攻撃が増えるから委託は危なくなり、AI があるから自社で持てるようになった</span></h3>
                             <p>AI は攻撃の手間を減らし、狙われるのは多くの顧客の鍵を預かる委託先になります。預けた側は防げず、まとめて守るという委託の前提が崩れます。一方で AI は守る側の手間も減らすので、一般の会社でも、鍵と判断を自社で持てるようになりました。AI に任せ切らずに確かめる人を育て、自社で持つ範囲と任せてよい範囲を分ける、という結論を順に説明します。</p>
                         </div>
                     </div>
@@ -138,7 +169,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">12</div>
                         <div class="activity-content">
-                            <h3>植物の守り方に学ぶ <span class="item-sub">— 司令塔を持たない免疫と、集中できない防御</span></h3>
+                            <h3>植物の守り方に学ぶ <span class="item-sub">司令塔を持たない免疫と、集中できない防御</span></h3>
                             <p>植物は、動きまわる免疫の細胞も獲得免疫も持たず、一つひとつの細胞が自分で守ります。感染した所の細胞は自ら死んで病原体を閉じ込め、攻撃の通知は信号として全身と隣の植物に伝わります。一方、同じ株ばかりを植えた畑は、一つの病気で全滅します。植物の守り方を、扉と情報システムの守り方に当てはめ、似ている所と似ていない所を整理します。</p>
                         </div>
                     </div>
@@ -148,7 +179,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">13</div>
                         <div class="activity-content">
-                            <h3>ルーターは全部の前にある <span class="item-sub">— 扉もサーバーも、その後ろにある。足場にされるルーターと、扉の側の備え</span></h3>
+                            <h3>ルーターは全部の前にある <span class="item-sub">扉もサーバーも、その後ろにある。足場にされるルーターと、扉の側の備え</span></h3>
                             <p>扉、ミニサーバー、カメラ、事業所のサーバーは、全部ルーターの後ろにあります。更新の止まったルーターや初期のパスワードのままのルーターが、国家が背後にいる集団や犯罪者の足場に使われてきました。回線の事業者の遠隔の設定の仕組みが狙われた例もあります。ルーターの何が問題かを整理し、扉の側で求めることを示します。</p>
                         </div>
                     </div>
@@ -158,7 +189,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">14</div>
                         <div class="activity-content">
-                            <h3>人に残るのは現場 <span class="item-sub">— 決めることと判断することが残る、は外れていた。作る物が増え、攻撃が増え、ネットワークが止まる</span></h3>
+                            <h3>人に残るのは現場 <span class="item-sub">決めることと判断することが残る、は外れていた。作る物が増え、攻撃が増え、ネットワークが止まる</span></h3>
                             <p>AI の時代に人に残るのは、何を作るかを決めることと、出来た物を見て判断すること、と言われてきました。この言い方は画面の中の仕事しか数えていませんでした。作るのが安くなれば作られる物が増え、一つずつを建物に入れて動かす人が要ります。攻撃が増えれば、線を抜き、区画を止め、戻す人が要ります。ネットワークが止まれば、外の AI は届きません。人に残るのは、現場で物に触れ、動かし、確かめ、止め、戻すことです。</p>
                         </div>
                     </div>
@@ -168,7 +199,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">15</div>
                         <div class="activity-content">
-                            <h3>扉のコントローラを Rust で書く <span class="item-sub">— 仕様とテストを残したまま、参照実装から製品の実装へ移す道筋</span></h3>
+                            <h3>扉のコントローラを Rust で書く <span class="item-sub">仕様とテストを残したまま、参照実装から製品の実装へ移す道筋</span></h3>
                             <p>扉のコントローラは、火災や停電のときに扉を開けるか閉めるかを決め、署名つきの記録を残します。仕様を確かめる参照実装は Python ですが、製品として長く現場で動かす実装には Rust が向いています。理由、製造者が選ぶ所(マイコンか Linux の基板か、安全側のマイコンとの分け方)、核と入出力の分け方、テストを残したまま実装を移す手順を解説します。</p>
                         </div>
                     </div>
@@ -178,7 +209,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">16</div>
                         <div class="activity-content">
-                            <h3>サイバー攻撃に耐える扉 <span class="item-sub">— 入られる前提で、侵入の経路を減らし、本物かを確かめ、気づいて外に知らせ、切り離して戻す</span></h3>
+                            <h3>サイバー攻撃に耐える扉 <span class="item-sub">入られる前提で、侵入の経路を減らし、本物かを確かめ、気づいて外に知らせ、切り離して戻す</span></h3>
                             <p>扉は、攻撃されると「開いてはいけないのに開く」と「開くべきなのに開かない」の両方が起こりえる機器です。デジタルドアは、サイバー攻撃に耐えられることが前提です。入られる前提で、侵入の経路を減らし、中で動く物が本物かを確かめ、入られたら気づいて機器の外に知らせ、切り離して戻す、という重ね方を説明し、要求仕様に足した R-EL-25〜28 と R-RS-11〜15 を紹介します。</p>
                         </div>
                     </div>
@@ -188,7 +219,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">17</div>
                         <div class="activity-content">
-                            <h3>デジタルキーは管理者が自分で持つ <span class="item-sub">— 扉は変わらないが、鍵は毎日変わる。受託では重すぎる仕事を、管理者が道具と手順で引き受ける</span></h3>
+                            <h3>デジタルキーは管理者が自分で持つ <span class="item-sub">扉は変わらないが、鍵は毎日変わる。受託では重すぎる仕事を、管理者が道具と手順で引き受ける</span></h3>
                             <p>扉と錠は一度作れば変わりませんが、鍵は毎日発行され、失効されます。デジタルドアの一番の課題は、デジタルキーをどう管理するかです。鍵の管理は受託では重すぎ、受託の窓口は攻撃の入口にもなります。それぞれの管理者が責任を持ち、企業では情報システム部門が持ち、道具と手順で自分で行う形を説明し、要求仕様に足した R-AC-14〜22、R-EB-33〜37、R-RS-16〜18 を紹介します。</p>
                         </div>
                     </div>
@@ -198,7 +229,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">18</div>
                         <div class="activity-content">
-                            <h3>デジタルドアはサイバー攻撃対策そのもの <span class="item-sub">— 同じ問いを、扉の側とシステムの側から見ている。地道に自社でやる対策の、目に見える教材として</span></h3>
+                            <h3>デジタルドアはサイバー攻撃対策そのもの <span class="item-sub">同じ問いを、扉の側とシステムの側から見ている。地道に自社でやる対策の、目に見える教材として</span></h3>
                             <p>デジタルドアの鍵の管理と、サイバー攻撃対策は、同じ問いを扉の側とシステムの側から見ています。一番上の鍵を誰が持つか、人の出入りをどう管理するか、委託をどう扱うか、ネットワークが止まったらどうするか。関係は両方向で、サイバーの侵入は物理の侵入になり、物理の侵入はサイバーの侵入になります。サイバー攻撃対策は自社で地道に続けるしかなく、デジタルドアはその目に見える教材になります。要求の確かめ方から、日課と年課の表を作ります。</p>
                         </div>
                     </div>
@@ -208,7 +239,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">19</div>
                         <div class="activity-content">
-                            <h3>デジタルドアが遅れている理由 <span class="item-sub">— 扉は作れる。遅れているのは、鍵を管理する仕組みと、それを持つ人のほう</span></h3>
+                            <h3>デジタルドアが遅れている理由 <span class="item-sub">扉は作れる。遅れているのは、鍵を管理する仕組みと、それを持つ人のほう</span></h3>
                             <p>電子錠もリーダーも買える部品になり、スマートフォンを鍵にする規格も出ました。それでも、会社や建物の扉の多くは機械の鍵のままです。遅れている理由は扉の側ではなく、鍵を管理する仕組みと、それを持つ人の側にあります。顧客、サーバー、Web、PC の管理の中に扉の管理を含める仕組みは、扉を作るよりも難しい仕事です。</p>
                         </div>
                     </div>
@@ -218,7 +249,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">20</div>
                         <div class="activity-content">
-                            <h3>AI で自社のシステムを確かめる <span class="item-sub">— 確かめられるようになった。受託で作った部分から、自社の人が確かめる</span></h3>
+                            <h3>AI で自社のシステムを確かめる <span class="item-sub">確かめられるようになった。受託で作った部分から、自社の人が確かめる</span></h3>
                             <p>コードを読んで穴を探すことは、申し込まなくても今日から始められます。2026年10月からは、AI が止めることのある守りの仕事(穴が本当に使えるかの確かめなど)も、申し込めば進めやすくなりました。大きな会社では、数万件の穴が見つかっています。先に確かめるのは、受託業者が個別に書いた部分です。AI に渡す物と渡さない物、業者への知らせ方、費用、攻撃の試験までの道のりを、順に説明します。</p>
                         </div>
                     </div>
@@ -228,7 +259,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">21</div>
                         <div class="activity-content">
-                            <h3>Google Wallet に戸建ての家の鍵が入る <span class="item-sub">— リリースノートの一行を読む。書かれている事、書かれていない事、扉のコントローラが鍵を持つかという問い</span></h3>
+                            <h3>Google Wallet に戸建ての家の鍵が入る <span class="item-sub">リリースノートの一行を読む。書かれている事、書かれていない事、扉のコントローラが鍵を持つかという問い</span></h3>
                             <p>2026年11月9日付の Google Play services v26.44 のリリースノートに、Matter と Aliro に対応した戸建て住宅の鍵を、Google Home から Google Wallet に足せるという一行が載りました。言葉の意味、ここまでの流れ、管理会社が出す住まいの鍵との違い、層ごとの位置、錠を作る側の認証の道筋(CSA の Interop Test Lab)、Apple との比べ、まだ分かっていない事を、会社の発表と報道を分けて整理し、扉のコントローラが鍵を持つかという問いから読みます。</p>
                         </div>
                     </div>
@@ -238,7 +269,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">22</div>
                         <div class="activity-content">
-                            <h3>戸建てと事務所で、スマートフォンの鍵をどう持つか <span class="item-sub">— ホームアプリ、ウォレット、自分で出す鍵。誰が鍵を出し、誰が止めるかから決める</span></h3>
+                            <h3>戸建てと事務所で、スマートフォンの鍵をどう持つか <span class="item-sub">ホームアプリ、ウォレット、自分で出す鍵。誰が鍵を出し、誰が止めるかから決める</span></h3>
                             <p>スマートフォンで扉を開ける道は、ホームアプリ、ウォレット、ウォレットを通さないアプリの三つです。どれを選ぶかは、誰が鍵を出し、誰が止めるかで決まります。戸建てはホームアプリで足り、扉の側で予備の管理者の鍵、登録先の扱い、更新の決め方を整えます。事務所では、情報システム部門が自社のアプリで鍵を出し、ウォレットの社員証は後から足す物として扱います。Apple Wallet Access Program、NFC & SE Platform、Google Wallet の社員証について会社が書いている事を整理し、認証と権限を分ける形と、誰が何の記録をとるかを示します。</p>
                         </div>
                     </div>
@@ -248,7 +279,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">23</div>
                         <div class="activity-content">
-                            <h3>スマートフォンを会員証にする <span class="item-sub">— ウォレットのパス、かざすパス、入館の鍵。貸し借りを防ぐ強さと、記録を誰が信用できるかで選ぶ</span></h3>
+                            <h3>スマートフォンを会員証にする <span class="item-sub">ウォレットのパス、かざすパス、入館の鍵。貸し借りを防ぐ強さと、記録を誰が信用できるかで選ぶ</span></h3>
                             <p>会員証は入る権利の証で、扉の鍵と同じ形をしています。スマートフォンに載せる道には、ウォレットのふつうのパス、かざす NFC のパス、入館の鍵の三つの段があります。どの段を選ぶかは、貸し借りとコピーをどこまで防ぎたいかと、入った記録を誰が信用できる必要があるかで決まります。Apple と Google が会員証について書いている事を整理し、場面ごとに向く段、認証と権限を分ける形、記録が両方に通用するための条件を示します。</p>
                         </div>
                     </div>
@@ -258,7 +289,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">24</div>
                         <div class="activity-content">
-                            <h3>宿と貸室で、スマートフォンの鍵をどう渡すか <span class="item-sub">— 一度きりの客に、期限つきの鍵を渡す。本人確認、鍵を渡す道、両方が信用できる記録</span></h3>
+                            <h3>宿と貸室で、スマートフォンの鍵をどう渡すか <span class="item-sub">一度きりの客に、期限つきの鍵を渡す。本人確認、鍵を渡す道、両方が信用できる記録</span></h3>
                             <p>宿と、時間や日で貸す部屋の鍵は、住宅や事務所の鍵と違います。使う人は一度きりで、期限は時刻で決まり、アプリは入れてもらえません。予約ごとに期限つきの鍵を出し、扉が自分の時計で期限を確かめる形、客に鍵を渡す三つの道、厚生労働省と国土交通省が書いている本人確認の決まり、鍵を出す側と使う側の両方が信用できる記録の条件、時間で貸す部屋の扱いを示します。</p>
                         </div>
                     </div>
@@ -268,7 +299,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">25</div>
                         <div class="activity-content">
-                            <h3>扉を作る会社が、ウォレットの鍵を出す会社になるには <span class="item-sub">— 技術は Apple と Google が作った物を使う。課題は、守りを作れるかどうかだけ</span></h3>
+                            <h3>扉を作る会社が、ウォレットの鍵を出す会社になるには <span class="item-sub">技術は Apple と Google が作った物を使う。課題は、守りを作れるかどうかだけ</span></h3>
                             <p>扉は、スマートフォンのウォレットの鍵で開く所に行き着きます。そのために作る技術は、Apple、Google、CSA が作った物を使うだけで、難しくありません。課題は、会社としてセキュリティ対策ができるかどうかです。Apple と Google がウォレットの鍵の制度に入る会社に求めている事、鍵を発行する会社が管理の受け付けを一手に引き受ける理由、本社の鍵の部門と営業所の鍵の管理という新しく作る二つの部門、防火区画と同じ考え方で区画を分けて守る形、利用者の情報を持たない Aliro の作り、始める順を示します。</p>
                         </div>
                     </div>
@@ -278,7 +309,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">26</div>
                         <div class="activity-content">
-                            <h3>会社に情報を集めるから、流出が起こる <span class="item-sub">— ウォレットの鍵は、会社に情報を集めない仕組み。それでも仕事は回る</span></h3>
+                            <h3>会社に情報を集めるから、流出が起こる <span class="item-sub">ウォレットの鍵は、会社に情報を集めない仕組み。それでも仕事は回る</span></h3>
                             <p>会社に情報を集めるから、情報の流出が起こります。ウォレットの鍵は、会社に情報を集めない仕組みです。それでも、仕事は回ります。扉が、安全のために欠かせない物だからです。個人情報保護委員会の年次報告にある漏えいの報告の件数、Apple が書いているホームキーの置き場所と消え方、開け閉めの記録が残る所、売った側が名簿を持てなくなる事、連絡が住む人の方から来る仕事の形、会社のシステムの変わり方を示します。</p>
                         </div>
                     </div>
@@ -288,7 +319,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">27</div>
                         <div class="activity-content">
-                            <h3>家を建てる会社と工務店に、新しい仕事が生まれる <span class="item-sub">— スマートフォンの鍵で開く扉は、設計、据付、引き渡し、住んでいる間、住む人が替わる時のそれぞれに、現場の仕事を作る</span></h3>
+                            <h3>家を建てる会社と工務店に、新しい仕事が生まれる <span class="item-sub">スマートフォンの鍵で開く扉は、設計、据付、引き渡し、住んでいる間、住む人が替わる時のそれぞれに、現場の仕事を作る</span></h3>
                             <p>玄関の扉がスマートフォンのウォレットの鍵で開くようになると、鍵と鍵を配る仕組みは Apple と Google と規格の団体が作り、家を建てる会社と工務店には現場の仕事が残ります。設計の段で取る電源と線の通り道、据付で試しに登録した物を消す事、鍵の束の代わりに登録を住む人に渡す引き渡し、連絡が住む人から来る住んでいる間の交換、住む人が替わる時の消し方、今ある家への取り付け、電源の取り方と電気の工事の資格、現地に行く人と鍵を登録する人の分け方、始め方を、段ごとに示します。</p>
                         </div>
                     </div>
@@ -298,7 +329,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">28</div>
                         <div class="activity-content">
-                            <h3>守りの検査が、法律と取引の条件になる <span class="item-sub">— 欧州は、作った者が自分の製品を検査して直し続ける事を法律にした。日本でも、会社の守りが取引の条件になり、役員の責任が問われる</span></h3>
+                            <h3>守りの検査が、法律と取引の条件になる <span class="item-sub">欧州は、作った者が自分の製品を検査して直し続ける事を法律にした。日本でも、会社の守りが取引の条件になり、役員の責任が問われる</span></h3>
                             <p>欧州のサイバーレジリエンス法は、ネットワークにつながる製品を作る会社に、弱点の無い状態で出す事、5 年以上直し続ける事、組み込んだ部品を確かめる事、悪用された弱点を 24 時間以内に知らせる事を求めます。スマートドアロックと入退室のリーダーは、重要な製品に入ります。会社に掛かる NIS2、英国の決まり、日本の個人情報保護法、会社法の役員の責任と裁判の例、JC-STAR と SCS 評価制度を、法律の本文と役所の頁で確かめて並べ、扉と錠を作る会社、部品を納める会社が何を備えるかを示します。</p>
                         </div>
                     </div>
@@ -308,7 +339,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">29</div>
                         <div class="activity-content">
-                            <h3>閉じたソフトウェアは使えなくなり、開発者は製造業に移る <span class="item-sub">— 欧州の法律、公開されたソフトウェア、AI。三つが重なって、組み込みの仕事の形が変わる。その全体を一枚にまとめる</span></h3>
+                            <h3>閉じたソフトウェアは使えなくなり、開発者は製造業に移る <span class="item-sub">欧州の法律、公開されたソフトウェア、AI。三つが重なって、組み込みの仕事の形が変わる。その全体を一枚にまとめる</span></h3>
                             <p>欧州のサイバーレジリエンス法は、製品を出した会社に、組み込んだ部品まで検査し、直し続け、24 時間で知らせる事を求めます。それには中が読める部品が要ります。読む、検査する、書き直す仕事は AI が出来るようになりました。閉じたソフトウェアを売る仕事と、書く時間を売る仕事が成り立たなくなり、検査と直しは製品を出す会社の中に移ります。法律、公開されたソフトウェア、AI、会社の四つをつなぎ、いつ広がるかを二つの年で示し、製造業の会社、組み込みの開発者、組み込みのソフトウェアの会社が今する事を並べます。</p>
                         </div>
                     </div>
@@ -318,7 +349,7 @@
                     <div class="activity-item fade-in">
                         <div class="activity-number">30</div>
                         <div class="activity-content">
-                            <h3>有料のソフトウェアを売るのは、難しくなる <span class="item-sub">— 欧州は 2026年12月9日から、ソフトウェアを製造物として扱う。日本の法律では対象の外だが、そこで考えるのをやめると四つを見落とす</span></h3>
+                            <h3>有料のソフトウェアを売るのは、難しくなる <span class="item-sub">欧州は 2026年12月9日から、ソフトウェアを製造物として扱う。日本の法律では対象の外だが、そこで考えるのをやめると四つを見落とす</span></h3>
                             <p>欧州の新しい製造物責任の指令は、2026年12月9日より後に出た製品に当たり、ソフトウェアを製品に含めます。被害を受けた個人に対する責任は契約で限れず、安全を保つ更新を出さなかった欠陥には、出した時には分からなかったという言い分が通りません。日本の製造物責任法ではソフトウェアは対象の外ですが、機械に組み込まれた物、欧州の変化、契約と不法行為の責任、日本での改正の議論の四つを見落とせません。守りの法律と賠償の法律が組になる事、有料のソフトウェアの売り方が合わなくなる事、残る三つの道を示します。</p>
                         </div>
                     </div>

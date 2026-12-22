@@ -18,7 +18,7 @@ from build.site_nav import NAV, footer_html, nav_html  # noqa: E402
 
 
 def _is_article(path: Path) -> bool:
-    """記事の頁(html/guide/<slug>/、html/blog/<slug>/)。上は masthead の形で、この試験の外。"""
+    """記事の頁(html/guide/<slug>/、html/blog/<slug>/)。上の並びは同じで、奥付は footer-nav の形。"""
     rel = path.relative_to(HTML).parts
     return len(rel) == 3 and rel[0] in ("guide", "blog") and rel[2] == "index.html"
 
@@ -58,8 +58,10 @@ def test_header_nav_and_footer_are_the_same(page):
 
 @pytest.mark.parametrize("page", ARTICLES, ids=lambda p: str(p.relative_to(HTML)))
 def test_article_footer_nav_matches(page):
-    """記事の頁の footer-nav(サイト内リンク)の「サイト」の列は、上の並びと同じ六つを同じ順に並べる。"""
+    """記事の頁も、上の並びは site_nav と同じ。footer-nav(サイト内リンク)の「サイト」の列も、同じ物を同じ順に並べる。"""
     text = page.read_text(encoding="utf-8")
+    header = re.findall(r'<header class="site-header">(.*?)</header>', text, flags=re.S)
+    assert [_squash(n) for h in header for n in re.findall(r"<nav>.*?</nav>", h, flags=re.S)] == [nav_html()]
     m = re.search(r"<h4>サイト</h4>\s*<ul>(.*?)</ul>", text, flags=re.S)
     assert m, "footer-nav の「サイト」の列がありません"
     links = re.findall(r'<a href="([^"]+)">([^<]+)</a>', m.group(1))

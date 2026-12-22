@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://door.aiseed.dev/check/">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="stylesheet" href="/css/style.css?v=193e0497">
+    <link rel="stylesheet" href="/css/style.css?v=0e8bc0a5">
     <style>
         .check h2 { scroll-margin-top: 1rem; }
         .check .toc { background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 4px; padding: 0.8rem 1.2rem; margin: 1.5rem 0 2rem; }
@@ -67,6 +67,27 @@
 <p><strong>コードを読む確かめは、今日から始められます。</strong> サポートの頁の頭に、日々の安全な開発には、この制度は要らないと書いてあります。ふつうに使える AI で、コードを見直す(review code)、知られた問題を直す(patch known issues)、警告を仕分ける(triage security alerts)ことができます。</p>
 <p>制度が要るのは、守りの仕事を Claude が止める時です。頁は例として、穴が本当に使えるかを確かめる(validating exploits)ことと、許しを得た侵入の試験(running authorized penetration tests)を挙げています。</p>
 <p>ですから、進め方は次の二本を並べて走らせる形になります。</p>
+<figure class="zu" aria-label="図 今日から始める二本の道">
+<div class="zu-in">
+<h4>今日から</h4>
+<div class="flow">
+<div class="n on"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg><b>自社のコードを読ませる</b><small>6 章、8 章</small></div>
+<i class="ya"></i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20.5H2z"/><path d="M12 9.5v5M12 17.5h.1"/></svg><b>穴を見つけ、記録する</b></div>
+<i class="ya"></i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 7.5a4.5 4.5 0 0 1 6-4l-2.8 2.8.6 2 2 .5L23 6a4.5 4.5 0 0 1-6 5.5L7.5 21a2.3 2.3 0 0 1-3.3-3.3L13.7 8.5z" transform="translate(-1.5)"/></svg><b>直して、もう一度確かめる</b></div>
+</div>
+<h4>同時に</h4>
+<div class="flow">
+<div class="n on"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6.5 9 7 9-7"/></svg><b>Defense Access を申し込む</b><small>2 章から 5 章</small></div>
+<i class="ya"></i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2.5"/></svg><b>返事を待つ</b></div>
+<i class="ya"></i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg><b>見つけた穴が、本当に使えるかを確かめる</b></div>
+</div>
+</div>
+<figcaption>上の道は、申し込みの返事を待たずに進められます。</figcaption>
+</figure>
 <ol>
 <li>今日から、自社のコードを読む確かめを始める(4 章を待たずに、6 章と 8 章へ進めます)。</li>
 <li>同時に、Defense Access の申し込みを用意する(2 章から 5 章)。返事が来たら、見つけた穴を確かめる所まで進めます。</li>

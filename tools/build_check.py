@@ -8,6 +8,7 @@
 
 - Markdown の変換は tools/build_manual.py の md_to_html(markdown_it、生の HTML は通さない)を使う。
 - 一つめの見出し(#)を頁の題にし、章の見出し(##)に id を付けて、頁の頭に目次を出す。
+- `<!-- 図: 名前 -->` の行には、記事と同じ図(articles/zu/<名前>.html)を入れる。GitHub では見えない。
 - https://door.aiseed.dev/ で始まるリンクは、サイトの中のリンク(/ から)に直す。
 - 表、コードの囲み、引用は、狭い画面(幅 375)では横に送れる枠に入れ、頁の外へはみ出させない。
 - 頁の枠(head、CSP、ヘッダー、フッター)は html/consult/index.html と揃える。CSS の版は html/index.html から読む。
@@ -23,6 +24,7 @@ SITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build.site_nav import footer_html, nav_html  # noqa: E402  上の並びと奥付の正
+from build.zu import figure  # noqa: E402  記事と同じ図(articles/zu/)
 from build_manual import md_to_html, wrap_tables  # noqa: E402
 
 SRC = SITE / "docs" / "確かめの始め方.md"
@@ -75,6 +77,7 @@ def add_ids_and_toc(body: str) -> tuple[str, str, str]:
 def build() -> Path:
     md = SRC.read_text(encoding="utf-8")
     body = md_to_html(md)
+    body = re.sub(r"<p>&lt;!-- 図: (.+?) --&gt;</p>|<!-- 図: (.+?) -->", lambda m: figure(m[1] or m[2]), body)
     body = body.replace(f'href="{SITE_URL}/', 'href="/')
     body = wrap_tables(body)
     title, body, toc = add_ids_and_toc(body)

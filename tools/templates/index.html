@@ -21,6 +21,7 @@
     <main class="index">
         <h1>{{ page_title or title or 'Index' }}</h1>
         {% if page_subtitle %}<p class="index-subtitle">{{ page_subtitle }}</p>{% endif %}
+        {% if index_figure_html %}{{ index_figure_html }}{% endif %}
 
         <section class="article-list">
             {{ article_list_html }}
