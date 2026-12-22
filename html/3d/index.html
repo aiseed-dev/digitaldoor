@@ -22,7 +22,7 @@
       <header class="title">
         <a class="home" href="/">← デジタルドアのホームへ</a>
         <h1>デジタルドア</h1>
-        <p>扉が自分で確かめて、開けて、記録します。</p>
+        <p>扉が自分で確かめて、錠を開け、記録します。</p>
       </header>
       <div class="hud" id="hud" hidden>
         <b id="hudh">扉の判断</b>
@@ -58,10 +58,10 @@
     <section>
       <h2>鍵をかざす</h2>
       <div class="rows">
-        <button class="row" id="s-home"><i class="k ok"></i><strong>住人が帰る</strong><span class="d">スマートフォンをかざすと、扉が署名と期限を確かめて開けます。</span></button>
-        <button class="row" id="s-offline"><i class="k a"></i><strong>ネットワークが切れている時</strong><span class="d">ルーターが止まっていても、扉だけで確かめて開けます。</span></button>
+        <button class="row" id="s-home"><i class="k ok"></i><strong>住人が帰る</strong><span class="d">スマートフォンをかざすと、扉が署名と期限を確かめて、錠を開けます。</span></button>
+        <button class="row" id="s-offline"><i class="k a"></i><strong>ネットワークが切れている時</strong><span class="d">ルーターが止まっていても、扉だけで確かめて、錠を開けます。</span></button>
         <button class="row" id="s-revoked"><i class="k ng"></i><strong>止めた鍵</strong><span class="d">退去した人、なくした端末の鍵は、扉が拒みます。</span></button>
-        <button class="row" id="s-fire"><i class="k warn"></i><strong>火災の信号</strong><span class="d">報知器の信号で、避難のために錠を解放します。</span></button>
+        <button class="row" id="s-fire"><i class="k warn"></i><strong>火災の信号</strong><span class="d">錠は閉じたままです。中からは、つまみを回せばいつでも開きます。</span></button>
       </div>
     </section>
 
@@ -109,6 +109,6 @@
 </div>
 
 <script src="/js/three.min.js?v=9274bbce"></script>
-<script src="/js/door3d.js?v=cd7d7c1a"></script>
+<script src="/js/door3d.js?v=7e794571"></script>
 </body>
 </html>

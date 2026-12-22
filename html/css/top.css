@@ -37,12 +37,11 @@
 .scene { grid-area: scene; position: relative; align-self: end; justify-self: end; width: 100%; max-width: 540px; aspect-ratio: 560 / 590; perspective: 1100px; perspective-origin: 50% 42%; }
 .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ground { position: absolute; inset: 89.83% -100vw 0; background: var(--blue-deep); }
-.leaf { position: absolute; left: 33.57%; top: 16.95%; width: 32.86%; height: 72.88%; transform-origin: 0 50%; transition: transform .9s cubic-bezier(.3,.1,.2,1); }
+.leaf { position: absolute; left: 33.57%; top: 16.95%; width: 32.86%; height: 72.88%; transform-origin: 100% 50%; transition: transform .9s cubic-bezier(.3,.1,.2,1); }
 .leaf svg { width: 100%; height: 100%; display: block; }
 .spill { opacity: 0; transition: opacity .8s; }
-[data-door=open] .leaf { transform: rotateY(-64deg); } [data-door=open] .spill { opacity: .85; }
-[data-door=ajar] .leaf { transform: rotateY(-24deg); } [data-door=ajar] .spill { opacity: .4; }
-.phone { transition: transform .5s ease-out, opacity .4s; transform: translate(46px, 30px); opacity: 0; }
+[data-door=open] .leaf { transform: rotateY(64deg); } [data-door=open] .spill { opacity: .85; }
+.phone { transition: transform .5s ease-out, opacity .4s; transform: translate(-46px, 30px); opacity: 0; }
 [data-phone=on] .phone { transform: none; opacity: 1; }
 .ring { fill: none; stroke: #7fa3c6; stroke-width: 4; }
 [data-led=ok] .ring { stroke: #5fe0a0; } [data-led=ng] .ring { stroke: #ff7a5c; } [data-led=warn] .ring { stroke: #ffc94d; }

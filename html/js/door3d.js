@@ -442,7 +442,7 @@ function camTurn(from, to, th0, th1, ms) {
 async function enter() {
   setXray(false); cam.locked = true;
   await camTo(P.front, 500);
-  status('解錠', 'ok', '扉が確かめて、開けました'); setRing('ok'); setLed('ok');
+  status('解錠', 'ok', '扉が確かめて、錠を開けました'); setRing('ok'); setLed('ok');
   await boltTo(false); log('認証', '成功', '署名つき資格情報'); log('操作', '解錠', '成功');
   await doorTo(96, 1000);
   cam.free = true; const start = camera.position.clone();
@@ -508,7 +508,7 @@ const scenes = {
     await begin();
     await approach('住人が帰ってきました', '鍵は、管理者が出した署名つきの資格情報です', true);
     await check(); setRing('ok'); setLed('ok');
-    await unlock(RING.ok); status('解錠', 'ok', '扉が自分で確かめて、開けました');
+    await unlock(RING.ok); status('解錠', 'ok', '扉が自分で確かめて、錠を開けました。扉は手で開けます');
     log('認証', '成功', '署名つき資格情報'); log('操作', '解錠', '成功');
     await doorTo(92, 1200); await wait(1900); await relock(); setLink(0);
     status('施錠', '', '閉まると、自動でかかります');
@@ -537,10 +537,12 @@ const scenes = {
     $('#alarm').hidden = false; status('火災の信号が入りました', 'warn', '建物の報知器から、扉のコントローラへ');
     log('非常', '火災信号', '入', 'warn');
     await pulse([V(2.1, 2.42, -.2), V(.6, 2.42, -.2), ctrlPos], 700, RING.warn); setLed('warn'); go(glow(M.ctrl, .7));
-    await unlock(RING.warn); setRing('warn');
-    status('解放', 'warn', '避難のために錠を解放しました。施錠の要求は受けません');
-    log('操作', '解錠', '火災信号', 'warn');
-    await wait(700); await doorTo(70, 1100); await wait(1800);
+    // 玄関の扉は、信号では開けない(扉コントローラ仕様書 R-CT-05、試験の表 3a)。中の人は、つまみを手で回して出る
+    status('錠は閉じたままです', 'warn', '信号は、記録に残します'); await wait(2000);
+    await boltTo(false, 500); log('操作', '解錠', '室内のつまみ', 'warn');
+    status('中からは、いつでも開きます', 'warn', 'つまみを回して、手で開けます');
+    await wait(500); await doorTo(70, 1100); await wait(1800);
+    status('扉は、出た後に閉まります', 'warn', '閉じた扉が、火と煙を止めます'); await doorTo(0, 1200); await wait(1800);
     $('#alarm').hidden = true; log('非常', '火災信号', '復旧'); await relock();
     status('復旧', '', '信号が戻ると、通常に戻ります');
   },

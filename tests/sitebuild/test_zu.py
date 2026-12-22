@@ -44,6 +44,18 @@ def test_links_in_figures_exist():
             assert (ROOT / "html" / href.strip("/") / "index.html").is_file(), (name, href)
 
 
+def test_figure_styles_stay_inside_figures():
+    """図の様式は、どれも .zu の中だけに効く(札の .n などの短い名前が、ほかの頁の部品と重ならない)。"""
+    css = (ROOT / "html" / "css" / "style.css").read_text(encoding="utf-8")
+    part = re.sub(r"/\*.*?\*/", "", css[css.index("/* 図(articles/zu/"):css.index("/* ニュース */")], flags=re.S)
+    selectors = [s.strip() for s in re.findall(r"([^{};]+)\{", part)]
+    assert len(selectors) > 50
+    for sel in selectors:
+        if not sel.startswith("@"):
+            outside = re.sub(r"\([^()]*\)", "", re.sub(r"\([^()]*\([^()]*\)[^()]*\)", "", sel))
+            assert all(".zu" in one for one in outside.split(",")), sel
+
+
 def test_block_is_replaced_and_missing_figure_stops_the_build():
     """[.zu] の段は図に替わる。無い図、知らない絵の名前は、ビルドを止める。"""
     html = process_zu_blocks(f'<p>前</p>\n<div class="zu">\n<p>{NAMES[0]}</p>\n</div>\n<p>後</p>')

@@ -7,10 +7,10 @@
   const buttons = [...document.querySelectorAll('.keys button')];
   // marks: 発行者、署名、この扉の鍵か、失効の一覧、期限。y は合格、n は不合格、- は見ない
   const SCENES = {
-    home: { marks: 'yyyyy', door: 'open', led: 'ok', word: '解錠', note: '扉が自分で確かめて、開けました' },
-    offline: { marks: 'yyyyy', door: 'open', led: 'ok', net: 'off', word: '解錠', note: 'ネットワークなしで、扉だけで確かめました' },
+    home: { marks: 'yyyyy', door: 'open', led: 'ok', word: '解錠', note: '扉が自分で確かめて、錠を開けました。扉は、住人が手で開けます' },
+    offline: { marks: 'yyyyy', door: 'open', led: 'ok', net: 'off', word: '解錠', note: 'ネットワークなしで、扉だけで確かめました。扉は、住人が手で開けます' },
     revoked: { marks: 'yyyn-', door: 'shut', led: 'ng', word: '拒否', note: '署名が正しくても、止めた鍵では開きません' },
-    fire: { marks: '-----', door: 'ajar', led: 'warn', phone: 'off', word: '解放', note: '避難のために錠を解放しました。施錠の要求は受けません' },
+    fire: { marks: '-----', door: 'shut', led: 'warn', phone: 'off', word: '閉じたまま', note: '中からは、つまみを回せばいつでも開きます。信号は記録に残します' },
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(done => setTimeout(done, still ? 0 : ms));
@@ -35,7 +35,7 @@
     }
     if (mine !== turn) return;
     d.led = s.led; say(s.word, s.note);
-    await wait(200);
+    await wait(1100); // 錠が開いてから、人が扉を開けるまで
     if (mine === turn) d.door = s.door;
   }
   buttons.forEach(b => b.addEventListener('click', () => play(b.dataset.scene)));
