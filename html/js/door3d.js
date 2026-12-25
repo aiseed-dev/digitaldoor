@@ -84,7 +84,7 @@ const M = {
   dark: mat({ color: col('#1c1f22'), metalness: .3, roughness: .5 }),
   groove: mat({ color: col('#0e1114'), roughness: .7 }),
   glass: mat({ color: col('#1a2a33'), metalness: .6, roughness: .1 }),
-  phoneBody: mat({ color: col('#eceef0'), roughness: .5 }),
+  intercom: mat({ color: col('#eceef0'), roughness: .5, emissive: col('#3d8fe0'), emissiveIntensity: 0 }),
   mb: mat({ color: col('#a8adb1'), metalness: .45, roughness: .5 }),
   alu: mat({ color: col('#b9bec3'), metalness: .9, roughness: .35 }),
   tile: mat({ map: tex(128, 128, (g, w, h) => { speckle('#b8b2a6', 500, .1)(g, w, h); g.strokeStyle = '#8f897e'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }, 6, 4), roughness: .6 }),
@@ -124,15 +124,18 @@ box(4.4, .006, 1.7, M.floor, 0, .003, .85, null, { cast: false });
 box(4.4, .15, 1.9, M.concrete, 0, 2.575, .77); // 上の階の廊下の床
 { // 開口のある壁
   const s = new THREE.Shape(); s.moveTo(-2.2, 0); s.lineTo(2.2, 0); s.lineTo(2.2, 2.5); s.lineTo(-2.2, 2.5); s.lineTo(-2.2, 0);
-  const hole = new THREE.Path(); hole.moveTo(-.425, 0); hole.lineTo(-.425, 2.0); hole.lineTo(.425, 2.0); hole.lineTo(.425, 0); hole.lineTo(-.425, 0);
+  const hole = new THREE.Path(); hole.moveTo(-.60, 0); hole.lineTo(-.60, 2.0); hole.lineTo(.425, 2.0); hole.lineTo(.425, 0); hole.lineTo(-.60, 0);
   s.holes.push(hole);
   const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .18, bevelEnabled: false }), M.wall);
   o.position.z = -.18; o.castShadow = o.receiveShadow = true; world.add(o); edge(o);
 }
-box(.045, 2.045, .202, M.frame, -.4475, 1.0225, -.089, null, { edge: true });
-box(.045, 2.045, .202, M.frame, .4475, 1.0225, -.089, null, { edge: true });
-box(.94, .045, .202, M.frame, 0, 2.0225, -.089, null, { edge: true });
-box(.85, .012, .2, M.metal, 0, .006, -.09);
+// 枠の見付は 25 mm。取っ手の側に、幅 150 mm の袖パネル(扉と同じ鋼板)を付ける
+for (const x of [-.6125, -.4375, .4375]) box(.025, 2.025, .202, M.frame, x, 1.0125, -.089, null, { edge: true });
+box(1.075, .025, .202, M.frame, -.0875, 2.0125, -.089, null, { edge: true });
+box(1.025, .012, .2, M.metal, -.0875, .006, -.09);
+const PX = -.525; // 袖パネルの中心
+box(.15, 1.988, .04, M.leaf, PX, 1.006, -.025, null, { edge: true });
+box(.15, 1.988, .012, M.leaf, PX, 1.006, -.174); // 室内側
 box(.85, .03, .03, M.frame, 0, 1.985, -.08); box(.03, 2.0, .03, M.frame, -.41, 1.0, -.08); box(.03, 2.0, .03, M.frame, .41, 1.0, -.08); // 戸当り
 for (const y of [.25, 1.0, 1.75]) { const h = cyl(.008, .1, M.metal, .405, y, -.012); h.rotation.x = 0; }
 
@@ -146,19 +149,20 @@ box(.78, .88, .012, M.glass, 1.35, 1.45, .012);
 for (let i = 0; i < 8; i++) box(.012, 1.0, .012, M.alu, 1.0 + i * .1, 1.45, .055);
 box(.86, .016, .016, M.alu, 1.35, 1.78, .055); box(.86, .016, .016, M.alu, 1.35, 1.12, .055);
 
-// ドアホンと表札
-box(.11, .17, .028, M.phoneBody, -.66, 1.38, .014, null, { edge: true });
-cyl(.012, .006, M.dark, -.66, 1.435, .03);
-cyl(.013, .006, M.metal, -.66, 1.335, .03);
-for (let i = 0; i < 3; i++) box(.05, .003, .002, M.dark, -.66, 1.405 - i * .008, .029, null, { cast: false });
-// リーダー(ドア枠の、取っ手の側に付ける)
-box(.036, .13, .012, M.reader, -.4475, 1.14, .018, null, { edge: true });
+// ドアホンとリーダー(どちらも袖パネルに付ける。線はパネルの裏を通す)
+box(.098, .13, .024, M.intercom, PX, 1.41, .007, null, { edge: true });
+cyl(.013, .005, M.dark, PX, 1.448, .021);
+cyl(.013, .005, M.metal, PX, 1.372, .021);
+for (let i = 0; i < 3; i++) box(.045, .003, .002, M.dark, PX, 1.417 - i * .009, .02, null, { cast: false });
+const intercomPos = V(PX, 1.41, .02);
+box(.07, .11, .014, M.reader, PX, 1.15, .002, null, { edge: true });
 const ringMat = new THREE.MeshBasicMaterial({ color: col('#8d98a5') });
-const ring = new THREE.Mesh(new THREE.TorusGeometry(.012, .0026, 10, 40), ringMat);
-ring.position.set(-.4475, 1.15, .025); world.add(ring);
-const readerPos = V(-.4475, 1.15, .025);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.02, .0034, 10, 48), ringMat);
+ring.position.set(PX, 1.15, .01); world.add(ring);
+const readerPos = V(PX, 1.15, .012);
 const plate = mat({ map: tex(128, 52, (g, w, h) => { g.fillStyle = '#e9e7e1'; g.fillRect(0, 0, w, h); g.fillStyle = '#23282d'; g.font = '600 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('301', w / 2, h / 2 + 2); }), roughness: .5 });
-box(.11, .045, .006, plate, -.66, 1.53, .003, null, { edge: true });
+// 表札
+box(.098, .04, .006, plate, PX, 1.56, -.002, null, { edge: true });
 
 // 玄関の中
 box(1.7, .01, 1.1, M.tile, 0, .005, -.73, null, { cast: false });
@@ -209,10 +213,11 @@ function line(points, m, parent) {
   if (m.isLineDashedMaterial) l.computeLineDistances();
   l.renderOrder = 5; (parent || world).add(l); return l;
 }
-const issuePos = V(1.25, 2.28, .45), bizPos = V(1.3, .62, .5), tapPos = V(-.455, 1.12, .085);
-const pathReaderCtrl = [readerPos.clone(), V(-.4475, 1.15, -.09), V(-.4475, 2.0225, -.09), V(0, 2.0225, -.09), ctrlPos.clone()] /* 線は枠の中を通す */;
+const issuePos = V(1.25, 2.28, .45), bizPos = V(1.3, .62, .5), tapPos = V(PX, 1.12, .085);
+const pathReaderCtrl = [readerPos.clone(), V(PX, 1.15, -.09), V(PX, 2.0125, -.09), V(0, 2.0125, -.09), ctrlPos.clone()] /* 線は袖パネルの裏と、上の枠の中を通す */;
 const pathCtrlHinge = [ctrlPos.clone(), V(.44, 2.17, -.204), V(.44, 1.05, -.204), V(.40, 1.05, -.045)];
 line(pathReaderCtrl, wireMat); line(pathCtrlHinge, wireMat);
+line([intercomPos, V(PX, 1.41, -.09)], wireMat);
 line([V(0, 1.05, 0), V(-.745, 1.05, 0)], wireMat, hinge);
 const linkIssue = line([issuePos, tapPos], dashMat), linkBiz = line([ctrlPos, bizPos], dashMat);
 
@@ -333,19 +338,21 @@ function lab(text, pos, cls, show) {
 const bpShow = () => 1 - sstep(.2, .55, t), x3 = () => (t >= 1 ? xray : 0);
 lab('W 850', () => tmp.set(0, 2.37, 0), 'dim', bpShow);
 lab('H 2,000', () => tmp.set(.8, 1.0, 0), 'dim l', bpShow);
-lab('ドアホン', () => tmp.set(-.66, 1.38, 0), 'note', bpShow);
-lab('リーダー', () => tmp.set(-.4475, 1.14, 0), 'note', bpShow);
+lab('ドアホン', () => tmp.set(PX, 1.41, 0), 'note r', bpShow);
+lab('リーダー', () => tmp.set(PX, 1.15, 0), 'note r', bpShow);
+lab('袖パネル', () => tmp.set(PX, .5, 0), 'note r', bpShow);
 lab('ドアポスト', () => tmp.set(-.3, .9, 0), 'note', bpShow);
 lab('メーターボックス', () => tmp.set(-1.45, 1.2, 0), 'note', bpShow);
 lab('面格子', () => tmp.set(1.35, 1.45, 0), 'note', bpShow);
 const L = {
   reader: lab('リーダー', () => tmp.copy(readerPos), 'r', x3),
+  intercom: lab('ドアホン', () => tmp.copy(intercomPos), 'r', x3),
   lock: lab('電子錠', () => lockCase.getWorldPosition(tmp), '', () => Math.max(x3(), insideK)),
   ctrl: lab('扉のコントローラ', () => tmp.copy(ctrlPos), '', () => Math.max(x3(), insideK)),
   issue: lab('鍵の発行(管理者の手元)', () => tmp.copy(issuePos), 'b', () => (t >= 1 ? Math.max(xray, linkOp) : 0)),
   biz: lab('業務システムとの連携', () => tmp.copy(bizPos), 'b', () => (t >= 1 ? Math.max(xray, linkOp) : 0)),
 };
-lab('物理キー(非常用)', () => keyCyl.getWorldPosition(tmp), 'r', x3);
+lab('物理キー(非常用)', () => keyCyl.getWorldPosition(tmp), '', x3);
 function placeLabels() {
   for (const l of labs) {
     const op = l.show();
@@ -402,7 +409,7 @@ function glow(m, to, ms = 300) { const a = m.emissiveIntensity; return tween('gl
 function reset() {
   doorAngle = 0; boltOut = 1; applyDoor(); phone.visible = false; pulseDot.visible = false;
   hudReset(false); status(''); $('#alarm').hidden = true; setNet(true); linkOp = 0; setRing('idle'); setLed('idle');
-  for (const m of [M.lock, M.ctrl, M.reader]) { bump('glow' + m.uuid); m.emissiveIntensity = 0; }
+  for (const m of [M.lock, M.ctrl, M.reader, M.intercom]) { bump('glow' + m.uuid); m.emissiveIntensity = 0; }
   document.querySelectorAll('.rows .row.on').forEach(b => b.classList.remove('on'));
 }
 function play(btn, fn) {
@@ -556,7 +563,7 @@ $('#b-xray').addEventListener('click', () => {
 });
 $('#b-walk').addEventListener('click', () => play(null, async () => { await ensure3D(); if (inside) await leave(); else await enter(); }));
 const about = {
-  reader: ['リーダー', 'ドア枠に付き、かざした鍵を読み取ります', M.reader], lock: ['電子錠', 'かんぬきを動かします。物理キーも非常用に残します', M.lock],
+  reader: ['ドアホンとリーダー', '扉の横の袖パネルに付き、来た人を映し、かざした鍵を読み取ります', M.intercom, M.reader], lock: ['電子錠', 'かんぬきを動かします。物理キーも非常用に残します', M.lock],
   ctrl: ['扉のコントローラ', '開けるかどうかを決め、署名つきで記録します', M.ctrl],
   issue: ['鍵の発行', '建物や住戸の持ち主が、自分の鍵で出します', null], biz: ['業務システムとの連携', '予約や名簿とつなぎ、扉の記録を受け取ります', null],
 };
@@ -564,9 +571,10 @@ $('#layers').addEventListener('click', e => {
   const b = e.target.closest('[data-layer]'); if (!b) return;
   play(b, async () => {
     await ensure3D(); if (inside) await leave();
-    const [name, text, m] = about[b.dataset.layer];
+    const [name, text, ...ms] = about[b.dataset.layer];
     setXray(true); go(camTo(P.xray, 700)); status(name, '', text);
-    if (m) { for (let i = 0; i < 3; i++) { await glow(m, 1, 260); await glow(m, .25, 260); } }
+    const all = (v, t) => Promise.all(ms.filter(Boolean).map(m => glow(m, v, t)));
+    if (ms[0]) { for (let i = 0; i < 3; i++) { await all(1, 260); await all(.25, 260); } }
   });
 });
 const COLORS = [['鉄紺', '#27384f'], ['墨', '#2e3235'], ['深緑', '#2c4a40'], ['煉瓦', '#7b3f30'], ['砂', '#b8ad9a'], ['白磁', '#dfddd6']];

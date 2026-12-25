@@ -51,6 +51,7 @@ button{font:inherit;color:inherit}
 .lab.note{font-size:11px;color:var(--bp-ink);opacity:.85}
 .lab.note i{background:var(--bp-ink);box-shadow:none;width:5px;height:5px;left:-2.5px;top:-2.5px}
 .lab.note span{background:transparent;border:0;color:inherit;left:8px;padding:0}
+.lab.note.r span{left:auto;right:8px}
 
 .over{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:none;display:flex;gap:12px;align-items:flex-start}
 .over.top{top:14px;flex-direction:column;align-items:flex-start;gap:8px}

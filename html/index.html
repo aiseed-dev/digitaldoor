@@ -35,7 +35,7 @@
 
   <div class="scene" id="scene" data-door="open" data-phone="on" data-led="ok" data-net="on">
     <div class="ground"></div>
-    <svg viewBox="0 30 560 590" role="img" aria-label="玄関ドア。枠の上に扉のコントローラ、取っ手の側の枠にリーダーと電子錠">
+    <svg viewBox="0 30 560 590" role="img" aria-label="玄関ドア。扉の上の室内側に扉のコントローラ、取っ手の側の袖パネルにドアホンとリーダー、枠に電子錠の受け">
       <defs>
         <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset="1" stop-color="#ffcf73"/></linearGradient>
         <linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>
@@ -46,23 +46,25 @@
       <text class="t" x="430" y="350">H 2,000</text>
       <!-- 床にのびる光 -->
       <polygon class="spill" points="188,560 372,560 500,622 96,622" fill="url(#sp)"/>
-      <!-- 枠。上と、取っ手の側を広くして、機器を収める -->
-      <rect x="144" y="66" width="240" height="494" fill="#d8dfe5" stroke="#fff"/><path d="M188 126H183V560H188ZM372 126H188V130H372Z" fill="#aab5bf"/>
+      <!-- 枠(25 mm)と、取っ手の側の袖パネル(150 mm)。1 mm は 0.2165 -->
+      <path d="M144 124H378V560H144Z" fill="#d8dfe5"/><rect x="149.5" y="130" width="33" height="430" fill="#d9512f"/>
       <!-- 玄関の中 -->
       <rect x="188" y="130" width="184" height="430" fill="url(#room)"/>
       <path d="M188 130L234 176V474L188 560Z" fill="#fbd68c"/><path d="M372 130L326 176V474L372 560Z" fill="#f2bf62"/>
       <path d="M188 560L234 474H326L372 560Z" fill="#a8683a"/><path d="M202 534H358" stroke="#7c4a27" stroke-width="5"/>
       <rect x="258" y="232" width="44" height="242" fill="#fff8e4"/><circle cx="266" cy="360" r="3" fill="#a8683a"/>
-      <!-- 配線は枠の中を通る。ネットワークだけが外から来る -->
-      <path d="M208 90H164V446H180" fill="none" stroke="#17579c" stroke-width="2" stroke-dasharray="5 4"/>
-      <path class="netline" d="M386 90H466" fill="none" stroke="#dbe8f5" stroke-width="2" stroke-dasharray="2 5"/><path class="netline" d="M352 90H382" fill="none" stroke="#17579c" stroke-width="2" stroke-dasharray="2 5"/>
+      <!-- 配線は袖パネルの裏を通る。ネットワークだけが外から来る -->
+      <path d="M188 90H166V446H182" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 4"/>
+      <path class="netline" d="M374 90H466" fill="none" stroke="#dbe8f5" stroke-width="2" stroke-dasharray="2 5"/>
       <path class="cut" d="M417 82L433 98M433 82L417 98" stroke="#ff9a82" stroke-width="3"/>
       <text class="t" x="474" y="95">ネットワーク</text>
-      <!-- 扉のコントローラ、電子錠、リーダー -->
-      <rect x="208" y="71" width="144" height="38" rx="4" fill="#0a2645"/><text class="tc" x="280" y="95" text-anchor="middle">扉のコントローラ</text>
-      <rect x="179" y="430" width="9" height="32" rx="2" fill="#20262c"/>
-      <rect x="150" y="312" width="28" height="78" rx="6" fill="#0a2645"/><circle class="ring" cx="164" cy="364" r="8.5"/><circle cx="164" cy="331" r="4.5" fill="#46698c"/>
-      <text class="t" x="132" y="304" text-anchor="end">リーダー</text><text class="t" x="132" y="451" text-anchor="end">電子錠</text>
+      <!-- 扉のコントローラ(壁の向こうなので破線)、電子錠の受け、表札、ドアホン、リーダー -->
+      <rect x="188" y="72" width="184" height="36" rx="4" fill="#0a2645" stroke="#9fc0df" stroke-dasharray="6 4"/><text class="tc" x="280" y="95" text-anchor="middle">扉のコントローラ(室内)</text>
+      <rect x="181" y="430" width="7" height="32" rx="2" fill="#20262c"/>
+      <rect x="154" y="222" width="24" height="10" rx="1" fill="#f3f5f7"/>
+      <rect x="153" y="244" width="26" height="38" rx="3" fill="#f3f5f7"/><circle cx="166" cy="255" r="4.5" fill="#20262c"/><path d="M160 266H172M160 270H172" stroke="#7d878f" stroke-width="1.5"/><circle cx="166" cy="276" r="2.6" fill="#8d98a5"/>
+      <rect x="152" y="334" width="28" height="50" rx="5" fill="#0a2645"/><circle class="ring" cx="166" cy="359" r="8.5"/>
+      <text class="t" x="132" y="268" text-anchor="end">ドアホン</text><text class="t" x="132" y="308" text-anchor="end">リーダー</text><text class="t" x="132" y="451" text-anchor="end">電子錠</text>
       <g class="phone"><g transform="translate(-386 -20)"><rect x="478" y="340" width="40" height="78" rx="7" fill="#fff"/><rect x="482" y="347" width="32" height="62" rx="2" fill="#17579c"/><circle cx="498" cy="371" r="6" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M498 377V394M498 386H504M498 393H504" stroke="#fff" stroke-width="2.5"/></g></g>
     </svg>
     <div class="leaf"><svg viewBox="0 0 184 430" preserveAspectRatio="none" aria-hidden="true">
