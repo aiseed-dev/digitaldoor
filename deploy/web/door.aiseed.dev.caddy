@@ -8,7 +8,9 @@
 #
 # 配る物は /srv/door/www(tools/publish.py が付け替えるシンボリックリンク)。
 # 応答ヘッダは html/_headers と同じ物。CSP は各 HTML の <meta> で出している。
-# アクセスの記録(log)は書かない。計測は本人が決め、プライバシーポリシーの頁と一緒に入れる。
+# アクセスの記録(log)は /var/log/caddy/door-access.log に、Caddy の既定の JSON で書く。
+# deb2 の週の報告(aiai の見張り)が、サイトごとの要求の数、読まれた頁、404、穴を探す要求、5xx を数える。
+# 報告には数だけを書く。記録のファイルには相手の IP アドレスが入る。プライバシーポリシーの頁の「アクセスの記録」と揃える。
 
 (door_headers) {
 	header {
@@ -27,6 +29,14 @@ door.aiseed.dev {
 	root * /srv/door/www
 
 	import door_headers
+
+	# 20 MB で切り替え、古い物を 5 つまで残す
+	log {
+		output file /var/log/caddy/door-access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
 
 	# キャッシュの長さは例。運用で決める
 	@assets path /css/* /js/* /images/* /favicon.ico
