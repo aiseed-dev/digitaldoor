@@ -48,7 +48,7 @@
 .cut { opacity: 0; } [data-net=off] .cut { opacity: 1; } [data-net=off] .netline { opacity: .3; }
 .t { fill: #dbe8f5; font-size: 14px; } .tc { fill: #fff; font-size: 14px; font-weight: 700; }
 
-/* 読む人ごとの入口。廊下に並ぶ扉 */
+/* したい事ごとの入口。廊下に並ぶ扉 */
 .hall { background: linear-gradient(var(--wall) calc(100% - 64px), var(--floor) 0); padding-bottom: 44px; }
 .doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
 .door { position: relative; color: #fff; border: 7px solid var(--jamb); border-bottom: 0; padding: 30px 34px 44px 20px; min-height: 430px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.22), inset 14px 0 22px -14px rgba(255,255,255,.3); }
