@@ -323,6 +323,9 @@ def normalize_adoc_tables(text, label=""):
             in_comment = True
         elif indent < 4 and _ADOC_TABLE_DELIM_RE.match(s):
             table_no += 1
+            # 表の直前の [cols="2,4"] は部品が読めず、文字のまま頁に出るので落とす
+            if out and re.match(r"\s*\[cols=.*\]\s*$", out[-1]):
+                out.pop()
             close = _find_table_close(lines, i + 1)
             no = table_no
 

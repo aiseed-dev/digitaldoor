@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
+
+
+<title>民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する — 解説 | デジタルドア</title>
+<meta name="description" content="民泊や空き家の鍵を、離れた所からスマートフォンで管理する方法を、初めての方に向けて順番に説明します。後付けの電子錠で、使う人ごとに期限つきの鍵を出し、終わったら止め、いつ誰の鍵で開いたかを残します。ネットワークが切れた時に止めた鍵がどうなるか、インターネットの無い空き家ではどうするか、電池が切れた時の備えも書きます。">
+<link rel="canonical" href="https://door.aiseed.dev/guide/minpaku-and-vacant-house-keys/">
+<link rel="alternate" hreflang="ja" href="https://door.aiseed.dev/guide/minpaku-and-vacant-house-keys/">
+
+<link rel="alternate" hreflang="x-default" href="https://door.aiseed.dev/guide/minpaku-and-vacant-house-keys/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="デジタルドア">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する">
+<meta property="og:description" content="民泊や空き家の鍵を、離れた所からスマートフォンで管理する方法を、初めての方に向けて順番に説明します。後付けの電子錠で、使う人ごとに期限つきの鍵を出し、終わったら止め、いつ誰の鍵で開いたかを残します。ネットワークが切れた時に止めた鍵がどうなるか、インターネットの無い空き家ではどうするか、電池が切れた時の備えも書きます。">
+<meta property="og:url" content="https://door.aiseed.dev/guide/minpaku-and-vacant-house-keys/">
+<meta property="og:image" content="https://door.aiseed.dev/images/og-default.jpg">
+<meta property="article:section" content="解説">
+<meta property="article:published_time" content="2026.12.26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する">
+<meta name="twitter:description" content="民泊や空き家の鍵を、離れた所からスマートフォンで管理する方法を、初めての方に向けて順番に説明します。後付けの電子錠で、使う人ごとに期限つきの鍵を出し、終わったら止め、いつ誰の鍵で開いたかを残します。ネットワークが切れた時に止めた鍵がどうなるか、インターネットの無い空き家ではどうするか、電池が切れた時の備えも書きます。">
+<meta name="twitter:image" content="https://door.aiseed.dev/images/og-default.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="alternate" type="application/rss+xml" title="デジタルドア" href="/feed.xml">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+
+<link rel="stylesheet" href="/css/style.css?v=40b96c95">
+<!-- 色、書体、頭の帯、奥付は style.css。ここには記事だけの様式を置く -->
+<style>
+/* 題の帯 */
+.title-band { background: var(--blue); color: #fff; }
+.container, .title-band > div { max-width: calc(var(--max-w) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
+.title-band > div { padding-top: clamp(20px, 4vw, 48px); padding-bottom: clamp(32px, 5vw, 56px); }
+.hero-meta { font-size: 15px; margin: 0 0 14px; }
+.hero-meta a, .hero-byline { color: var(--on-blue); }
+.hero-title { font-size: clamp(29px, 4.6vw, 46px); line-height: 1.3; }
+.hero-subtitle { font-size: 18px; line-height: 1.75; color: var(--on-blue); max-width: 40em; margin: 18px 0 0; }
+.hero-byline { font-size: 15px; margin-top: 22px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.hero-byline a { color: #fff; }
+
+/* 本文 */
+.container { padding-top: 44px; padding-bottom: 72px; }
+article { font-size: 17px; line-height: 1.95; overflow-wrap: anywhere; }
+article > :first-child { margin-top: 0; }
+article p { margin: 0 0 24px; }
+article h2 { font-size: 26px; margin: 68px 0 20px; padding-top: 22px; border-top: 3px solid var(--blue); }
+article h3 { font-size: 20px; margin: 42px 0 12px; }
+article strong { background: linear-gradient(to top, var(--highlight) 38%, transparent 38%); }
+article em { font-style: normal; font-weight: 700; color: var(--accent); }
+article ul { margin: 0 0 24px; }
+article li { margin: 8px 0; }
+
+/* 番号の付いた並び */
+article ol { list-style: none; margin: 28px 0; padding: 0; counter-reset: item; }
+article ol > li { counter-increment: item; position: relative; margin: 0; padding: 14px 0 14px 46px; border-top: 1px solid var(--rule); }
+article ol > li::before {
+  content: counter(item); position: absolute; left: 0; top: 17px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; line-height: 28px; text-align: center;
+}
+
+/* 表 */
+article table { width: 100%; border-collapse: collapse; margin: 30px 0; font-size: 15px; line-height: 1.7; }
+article th, article td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+article thead th { background: var(--blue); color: #fff; border: 0; }
+article tbody td:first-child { font-weight: 700; min-width: 7.5em; word-break: auto-phrase; }
+
+/* 引用、囲み、コード、図 */
+blockquote, .chain-diagram, .highlight-box, .quote-block { margin: 32px 0; padding: 22px 26px; background: var(--paper-deep); }
+blockquote p:last-child, .highlight-box p:last-child, .quote-block p:last-child { margin-bottom: 0; }
+.chain-diagram { font-size: 15px; line-height: 2.2; }
+.chain-diagram .arrow { color: var(--accent); font-weight: 700; margin: 0 0.3em; }
+article pre { margin: 32px 0; overflow-wrap: normal; }
+article pre code { white-space: pre; }
+article hr { margin: 56px 0; }
+article img { max-width: 100%; height: auto; display: block; margin: 32px auto; }
+.mermaid { text-align: center; margin: 40px 0; background: var(--paper-deep); padding: 24px 16px; overflow-x: auto; }
+.mermaid svg { max-width: 100%; height: auto; }
+
+/* 関連の記事、全章の一覧、前後の記事 */
+.related-links { margin-top: 64px; }
+.related-links h3 { font-size: 18px; }
+.related-links ul { list-style: none; margin: 0; padding: 0; }
+.related-links li { margin: 0; border-top: 1px solid var(--rule); }
+.related-links a { display: flex; gap: 16px; align-items: baseline; padding: 11px 0; }
+.related-links .related-tag { flex: none; font-size: 14px; color: var(--whisper); }
+.series-toc { margin: 0 0 40px; }
+.series-toc summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.series-toc ol { list-style: none; margin: 0; padding: 0; }
+.series-toc li { margin: 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.6; }
+.series-toc li a, .series-toc li.current { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; }
+.series-toc li a { flex: 1; color: var(--ink); text-decoration: none; }
+.series-toc li a:hover .toc-title { color: var(--accent); text-decoration: underline; }
+.series-toc .toc-num { flex: none; min-width: 4em; font-size: 14px; color: var(--whisper); }
+.series-toc li.current .toc-title { font-weight: 700; }
+.chapter-nav { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 32px; }
+
+/* 奥付 */
+.footer-nav { display: grid; grid-template-columns: 3fr 5fr; gap: 28px 48px; }
+.footer-col h4 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-col li { margin: 0; }
+.footer-col li a { display: inline-block; padding: 4px 0; font-size: 15px; text-decoration: none; }
+.footer-col li a:hover { text-decoration: underline; }
+.footer-col:last-child ul { columns: 2; }
+.site-footer { padding-top: 40px; }
+.colophon { margin-top: 30px; padding-top: 18px; border-top: 1px solid #4a7199; }
+
+@media (max-width: 760px) {
+  article table { display: block; overflow-x: auto; }
+  article th, article td { min-width: 8.5em; padding: 10px 11px; }
+  article h2 { font-size: 23px; margin-top: 52px; }
+  .container { padding-top: 32px; }
+  .footer-nav { grid-template-columns: 1fr; }
+}
+
+/* 広い画面では、全章の一覧を左に常に開いて置く */
+@media (min-width: 1200px) {
+  .has-toc .container, .has-toc .title-band > div { max-width: calc(1180px + 2 * var(--side)); }
+  .has-toc .container { display: grid; grid-template-columns: 280px minmax(0, 820px); column-gap: 64px; }
+  .has-toc .series-toc { grid-column: 1; grid-row: 1 / span 2; }
+  .has-toc .series-toc details { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 12px; }
+  .has-toc .series-toc summary { pointer-events: none; list-style: none; }
+  .has-toc article, .has-toc .chapter-nav { grid-column: 2; }
+}
+</style>
+
+</head>
+
+<body>
+
+<header class="site-header">
+  <a href="/" class="brand">デジタルドア</a>
+  <nav><a href="/guide/">解説</a><a href="/3d/">立体図</a><a href="/check/">始め方</a><a href="/manual/">マニュアル</a><a href="/news/">ニュース</a><a href="/blog/">ブログ</a><a href="/consult/">相談と教室</a></nav>
+</header>
+
+<!-- 題の帯 -->
+<div class="title-band"><div>
+  <p class="hero-meta"><a href="/guide/">解説 № 31 · 2026</a></p>
+  <h1 class="hero-title">民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する</h1>
+  <p class="hero-subtitle">用意する物、鍵の出し方と止め方、残す記録、困った時の備えを、順番に</p>
+  <div class="hero-byline">
+    <span>2026.12.26</span>
+    
+  </div>
+</div></div>
+
+<div class="container">
+
+  <!-- SERIES TOC(全章一覧・現在の章をハイライト) -->
+  
+
+  <!-- ARTICLE BODY -->
+  <article>
+    <p>民泊では、客が替わるたびに鍵を渡し、返してもらいます。空き家では、工事の人や見回りの人が来るたびに、鍵を持って行くか、どこかに隠しておくことになります。なくした鍵や、返ってこない鍵があれば、錠を替えるしかありません。</p>
+<p>電子錠を付けると、この仕事を離れた所からスマートフォンでできます。この記事では、持ち主が自分でする方法を、順番に説明します。</p>
+<h2>する事は三つ</h2>
+<figure class="zu" aria-label="図 鍵を出す、止める、記録する">
+<div class="zu-in">
+<div class="flow">
+<div class="n on"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><b>持ち主</b><small>誰に、どの扉を、いつからいつまで</small></div>
+<i class="ya long">期限つきの<br>鍵を送る</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21.5c0-4.5 3.5-7.5 8-7.5s8 3 8 7.5"/></svg><b>使う人</b><small>客、掃除の人、工事の人</small></div>
+<i class="ya long">扉を<br>開ける</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5V2.5h14v19M2.5 21.5h19"/><path d="M8 21.5v-16h8v16"/><path d="M10.2 12v3"/></svg><b>民泊、空き家の扉</b><small>期間の中なら開く。過ぎたら開かない</small></div>
+<i class="ya long">いつ、どの鍵で<br>開いたか</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.1M4 12h.1M4 18h.1"/></svg><b>記録</b><small>持ち主が後から見られる</small></div>
+</div>
+</div>
+<figcaption>鍵は、期間が終わると自動で止まります。返してもらう必要はありません。</figcaption>
+</figure>
+<ul>
+<li><strong>出す。</strong> 使う人ごとに、使える期間を決めた鍵を作り、スマートフォンに送ります</li>
+<li><strong>止める。</strong> 期間が終われば、鍵は自動で使えなくなります。予定が変わった時は、手で止めます</li>
+<li><strong>記録する。</strong> 誰に出したかと、いつ開いたかを残します</li>
+</ul>
+<p>金属の鍵と大きく違うのは、返してもらわなくてよい事です。</p>
+<h2>用意する物</h2>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>物</th>
+<th>選ぶ時に見る所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>後付けの電子錠</td>
+<td>今の錠に合うか。期間を決めた鍵を作れるか。開いた記録が残るか</td>
+</tr>
+<tr>
+<td>暗証番号を押すパッド</td>
+<td>錠と一体の物と、別に買う物があります。客がアプリを入れなくても開けられます</td>
+</tr>
+<tr>
+<td>インターネットへの中継器</td>
+<td>離れた所から鍵を出し、止めるのに使います。錠が直接つながる物もあります</td>
+</tr>
+<tr>
+<td>金属の鍵</td>
+<td>電池が切れた時に開けるため、必ず残します</td>
+</tr>
+</tbody>
+</table>
+<p>客に送る鍵は、<strong>暗証番号から始める</strong>のが簡単です。一度しか来ない客に、アプリを入れて登録してもらうのは手間がかかるからです。番号なら、メールやメッセージで送れば、客は自分のスマートフォンで見て、そのまま使えます。</p>
+<p>家族や、いつも来る掃除の人には、アプリの鍵も使えます。スマートフォンのウォレットに入る鍵など、ほかの渡し方は <a href="/guide/keys-for-lodging-and-rental-rooms/">宿と貸室で、スマートフォンの鍵をどう渡すか</a>に書きました。</p>
+<p>製品の例を二つ挙げます。どちらも、期間を決めた暗証番号を作れると、会社が説明しています。</p>
+<ul>
+<li><strong>RemoteLOCK</strong>(構造計画研究所)。開始と終了の日時を決めて番号を出し、その番号と期間を書いたメールを客に送れます</li>
+<li><strong>SwitchBot のロックとキーパッド</strong>。期間内だけの番号と、一回だけの番号を作れます。中継器(ハブ)につなぐと、離れた所から番号を足し、消せます</li>
+</ul>
+<h2>鍵を出す</h2>
+<p>鍵を出す時に決めるのは、三つだけです。</p>
+<ol>
+<li><strong>誰に。</strong> 一人か、一組に一つ</li>
+<li><strong>どの扉を。</strong> 玄関だけか、離れや物置もか</li>
+<li><strong>いつからいつまで。</strong> 日だけでなく、時刻まで</li>
+</ol>
+<p>例えば、次のように出します。</p>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>使う人</th>
+<th>期間</th>
+<th>気をつける事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>民泊の客</td>
+<td>着く日の 15 時から、発つ日の 10 時まで</td>
+<td>予約ごとに新しい番号にする</td>
+</tr>
+<tr>
+<td>掃除の人</td>
+<td>客が発った日の 10 時から 15 時まで</td>
+<td>客とは別の番号にする</td>
+</tr>
+<tr>
+<td>工事の人</td>
+<td>工事の日の 8 時から 18 時まで</td>
+<td>会社ごと、日ごとに出す</td>
+</tr>
+<tr>
+<td>見回りや草刈りの人</td>
+<td>来る日だけ</td>
+<td>ずっと使える番号にしない</td>
+</tr>
+<tr>
+<td>家を見に来る人</td>
+<td>約束の一時間</td>
+<td>一回だけの番号が向く</td>
+</tr>
+</tbody>
+</table>
+<p><strong>同じ番号を使い回さないでください。</strong> 前の客が、次の客の居る間に入れてしまいます。何人かで同じ番号を使うと、誰が開けたかも分からなくなります。</p>
+<p>電話番号の下四桁や部屋の番号のような、人が思いつく番号も避けます。アプリに番号を作らせるのが確実です。</p>
+<h3>民泊では、本人確認が先</h3>
+<p>住宅を使った宿泊では、宿泊が始まるまでに、泊まる人それぞれの本人確認をします。宿泊者名簿には代表の人だけでなく全員を書き、3 年間保存します。国土交通省の民泊制度ポータルサイトに書かれている決まりです。</p>
+<p>そこで、順番を次のようにします。</p>
+<ol>
+<li>予約を受ける</li>
+<li>名簿に書く事を、全員の分、聞く</li>
+<li>本人確認をする</li>
+<li>済んだら、鍵を送る</li>
+</ol>
+<p>先に番号を送ってしまうと、確認が済んでいない人も入れます。確認の方法は、<a href="/guide/keys-for-lodging-and-rental-rooms/">宿と貸室の解説</a>の「本人確認が済んだ人にだけ鍵を渡す」にあります。</p>
+<h2>鍵を止める</h2>
+<p>鍵の止まり方は二つあります。</p>
+<ul>
+<li><strong>期間が終わって止まる。</strong> 何もしなくても使えなくなります</li>
+<li><strong>手で止める。</strong> 予約の取り消し、番号を人に見られた時、工事の会社を替えた時に、アプリから消します</li>
+</ul>
+<p>ふだんは、期間で止まるのに任せます。手で止めるのは、急な時だけです。</p>
+<h3>ネットワークが切れていると、手で止めた事が錠に届かない</h3>
+<p>ここが一番の落とし穴です。スマートフォンの画面で消しても、錠に届くまでは、前の番号で開きます。</p>
+<p>RemoteLOCK の説明では、番号の期間は錠の中の時計で判定するので、ネットワークが切れていても、期限を過ぎた番号は使えなくなります。一方、切れている間に番号を消した時は、次に錠がつながるまで、もとの番号が使えます。</p>
+<p>だから、<strong>初めから期間を短くしておく</strong>のが一番の備えです。半年使える番号を一つ渡すより、来る日ごとに出す方が安全です。</p>
+<p>手で止めた後は、錠に届いたかをアプリの画面で確かめます。急ぐ時は、近くの人に頼んで、扉の前で前の番号を押してもらうのが確実です。</p>
+<h2>記録する</h2>
+<p>残す記録は二つです。</p>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>記録</th>
+<th>中身</th>
+<th>どこに残るか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>出した記録</td>
+<td>誰に、どの扉を、いつからいつまで。いつ止めたか</td>
+<td>自分で付ける表。アプリに残る物もある</td>
+</tr>
+<tr>
+<td>開いた記録</td>
+<td>いつ、どの鍵で開いたか</td>
+<td>錠のアプリ</td>
+</tr>
+</tbody>
+</table>
+<p>出した記録は、表計算の一枚で始められます。</p>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>名前</th>
+<th>扉</th>
+<th>始まり</th>
+<th>終わり</th>
+<th>止めた日と理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客 A(予約 101)</td>
+<td>玄関</td>
+<td>1 月 10 日 15 時</td>
+<td>1 月 12 日 10 時</td>
+<td>期間の終わり</td>
+</tr>
+<tr>
+<td>工事の会社 B</td>
+<td>玄関</td>
+<td>1 月 13 日 8 時</td>
+<td>1 月 13 日 18 時</td>
+<td>1 月 12 日、雨で延期</td>
+</tr>
+<tr>
+<td>工事の会社 B</td>
+<td>玄関</td>
+<td>1 月 15 日 8 時</td>
+<td>1 月 15 日 18 時</td>
+<td>期間の終わり</td>
+</tr>
+</tbody>
+</table>
+<p>書いた行は消しません。予定が変わった時は、その行に止めた日と理由を書き、新しい行を足します。後で「あの日は誰が入れたか」を確かめる時に、役に立ちます。<strong>暗証番号そのものは、この表に書きません。</strong></p>
+<p>開いた記録には、知っておく事が三つあります。</p>
+<ul>
+<li>残るのは「どの鍵で開いたか」です。番号を人に教えていれば、本当は誰だったかまでは分かりません</li>
+<li>入った記録は残っても、中から出た人が誰かは、ふつう分かりません</li>
+<li>記録をほかの人に渡す時は、中身を見てからにします。RemoteLOCK は、書き出したファイルに暗証番号そのものが入るので、その列を外すように案内しています</li>
+</ul>
+<p>客や工事の人には、開いた時刻が記録に残る事を、先に伝えておきます。</p>
+<h2>インターネットの無い空き家では</h2>
+<p>人の住んでいない家には、インターネットの回線が無い事がよくあります。方法は二つです。</p>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>方法</th>
+<th>良い所</th>
+<th>気をつける事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>携帯電話の回線を使うルーターを置く</td>
+<td>離れた所から、いつでも鍵を出し、止められる</td>
+<td>毎月の費用がかかる。家の電気も止められない</td>
+</tr>
+<tr>
+<td>回線を置かず、行った時に設定する</td>
+<td>費用がかからない</td>
+<td>離れた所からは、鍵を足す事も、止める事もできない</td>
+</tr>
+</tbody>
+</table>
+<p>回線を置かない時は、次に行く日までに来る人の番号を、行った日にまとめて入れておきます。期間を日ごとに決めておけば、止めに行く必要はありません。</p>
+<p>開いた記録は、行った時に受け取ります。SwitchBot のロックは、スマートフォンが Bluetooth の届く所に戻ると、離れていた間の開け閉めも履歴に入る、と会社が説明しています。</p>
+<p>急に人を入れたい事が多い家や、民泊に使う家には、回線を置く方が向いています。</p>
+<h2>困った時の備え</h2>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>起きる事</th>
+<th>備え</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錠の電池が切れた</td>
+<td>金属の鍵を、近くの人に預けておく。電池は、減った知らせが来たらすぐ替える</td>
+</tr>
+<tr>
+<td>停電した</td>
+<td>電池で動く錠は、そのまま使える物が多い。買う前に確かめる</td>
+</tr>
+<tr>
+<td>ネットワークが切れた</td>
+<td>錠に入っている番号で開くかを、買う前に確かめる。緊急用の番号を一つ、錠に入れておく</td>
+</tr>
+<tr>
+<td>客がスマートフォンをなくした、電池が切れた</td>
+<td>番号を紙にも控えてもらう。電話で本人と確かめてから、番号を伝える</td>
+</tr>
+<tr>
+<td>忘れ物を取りに来たい</td>
+<td>前の番号を延ばさず、一時間だけの新しい番号を出す</td>
+</tr>
+<tr>
+<td>自分のスマートフォンをなくした</td>
+<td>錠のアプリのアカウントに別の端末から入り、なくした端末を外す。パスワードも替える</td>
+</tr>
+</tbody>
+</table>
+<p>金属の鍵を、扉の近くに隠しておくのは避けます。見つけた人が、記録を残さずに入れるからです。</p>
+<p>中からは、電子錠が動かなくても、手でつまみを回して出られる事を確かめておきます。</p>
+<h2>管理者のアカウントは、自分で持つ</h2>
+<p>錠のアプリの管理者は、鍵をいくらでも作れます。このアカウントを掃除や管理の会社に渡すと、誰に鍵が出ているかが分からなくなります。</p>
+<ul>
+<li>管理者のアカウントは、持ち主が自分の名前で作ります</li>
+<li>パスワードはほかで使っていない物にし、二段階の確認があれば使います</li>
+<li>手伝う人には、その人用の鍵か、できる事を絞ったアカウントを渡します</li>
+<li>会社に任せる時も、鍵を出した記録は自分が見られるようにします</li>
+</ul>
+<p>理由は <a href="/guide/keys-belong-to-managers/">デジタルキーは管理者が自分で持つ</a>と <a href="/guide/vendor-held-keys/">業者に預けた鍵と権限</a>に書きました。</p>
+<h2>始め方</h2>
+<p>いきなり客に使わず、自分で試してから始めます。</p>
+<ol>
+<li>電子錠を付け、自分の鍵で一週間使う</li>
+<li>自分あてに一時間だけの番号を出し、時間が過ぎたら開かない事を確かめる</li>
+<li>番号を手で消し、開かなくなるまでの時間を計る</li>
+<li>中継器の電源を抜き、錠に入っている番号で開くか、消した番号がどうなるかを確かめる</li>
+<li>金属の鍵で開く事を確かめ、近くの人に預ける</li>
+<li>掃除の人など、知っている人から使ってもらう</li>
+<li>困った事が無ければ、客に使う</li>
+</ol>
+<p>二番から四番までを自分で試しておくと、何か起きた時に慌てません。</p>
+<h2>パソコンで、流れを試す</h2>
+<p>このサイトでは、鍵を出し、止め、記録する道具も公開しています。錠を買う前でも、疑似の錠で流れを試せます。コマンドを打つのに慣れた方に向いています。入れ方は <a href="https://github.com/aiseed-dev/digitaldoor/blob/main/docs/使い方.md">使い方</a>の初めにあります。</p>
+<p>例えば、山田さんに玄関の鍵を出し、開け、止めて、もう一度開けてみます。日時は、試す日に合わせて替えます。<code>&lt;鍵の番号&gt;</code> には、最初の命令が返した番号を入れます。</p>
+<p>[source,bash]</p>
+<pre><code>digitalkey entrance key issue --subject 山田 --lock 玄関 \
+--start 2026-12-26T00:00 --end 2026-12-27T10:00
+digitalkey entrance key --lock-driver 玄関=dummy open &lt;鍵の番号&gt;
+digitalkey entrance key revoke &lt;鍵の番号&gt; --reason 予定が変わった
+digitalkey entrance key --lock-driver 玄関=dummy open &lt;鍵の番号&gt;
+digitalkey entrance list
+</code></pre>
+<p>最初に開けた時は「成功」、止めた後は「拒否 失効しています」と出ます。期限を過ぎた鍵なら「拒否 期限が切れています」です。最後の命令で、出した事、開けた事、止めた事、断った事が、全部並びます。後から書き換えると分かる形で残しています。</p>
+<h2>出典</h2>
+<p>すべて 2026年12月26日に、頁を開いて確かめました。製品のはたらきは、会社の説明です。機種やバージョンで違う事があるので、買う前に会社の頁で確かめてください。</p>
+<p><strong>役所が発表した物</strong></p>
+<ul>
+<li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility01.html">国土交通省 民泊制度ポータルサイト: 住宅宿泊事業者の業務(本人確認、宿泊者名簿、3 年間の保存)</a></li>
+</ul>
+<p><strong>会社が発表した物</strong></p>
+<ul>
+<li><a href="https://remotelocksupport.kke.co.jp/hc/ja/articles/360015944772">構造計画研究所: アクセスゲストの追加(期間限定の PIN コードの発行と、案内メール)</a></li>
+<li><a href="https://remotelocksupport.kke.co.jp/hc/ja/articles/62290405162393">構造計画研究所: スマートロックは停電や Wi-Fi の切断で開かなくなる？(期間は本体の時計で判定する事、消した番号が次の接続で反映される事)</a></li>
+<li><a href="https://remotelocksupport.kke.co.jp/hc/ja/articles/62329367248537">構造計画研究所: 入(退)室の履歴でできること(記録される内容、退室の扱い、CSV に番号が入る事)</a></li>
+<li><a href="https://support.switch-bot.com/hc/ja/articles/6590978053655">SwitchBot: キーパッドシリーズ製品のさまざまな種類のパスコードとその機能</a></li>
+<li><a href="https://support.switch-bot.com/hc/ja/articles/13280021958423">SwitchBot: パスコードの遠隔追加/削除ができますか</a></li>
+<li><a href="https://support.switch-bot.com/hc/ja/articles/4416734888343">SwitchBot: ロック・施錠解錠履歴の確認と同期</a></li>
+</ul>
+
+  </article>
+
+  <!-- CHAPTER NAV(前後の記事) -->
+  <nav class="chapter-nav">
+  <a href="/guide/product-liability-and-paid-software/" rel="prev">&larr; 前: 有料のソフトウェアを売るのは、難しくなる</a>
+  <a href="/guide/">目次 &rarr;</a>
+</nav>
+
+</div>
+
+  <!-- FOOTER(サイト内メニュー+奥付) -->
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="サイト内リンク">
+      <div class="footer-col">
+        <h4>解説</h4>
+        <ul>
+          <li><a href="/guide/matter/">Matterとは何か</a></li>
+          <li><a href="/guide/aliro/">Aliroとは何か</a></li>
+          <li><a href="/guide/what-a-smart-door-needs/">スマートドアに求められる条件</a></li>
+          <li><a href="/guide/layers/">玄関まわりの技術の層</a></li>
+          <li><a href="/guide/open-specification/">仕様と参照実装の公開</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>サイト</h4>
+        <ul>
+          <li><a href="/guide/">解説</a></li>
+          <li><a href="/3d/">立体図</a></li>
+          <li><a href="/check/">始め方</a></li>
+          <li><a href="/manual/">マニュアル</a></li>
+          <li><a href="/news/">ニュース</a></li>
+          <li><a href="/blog/">ブログ</a></li>
+          <li><a href="/consult/">相談と教室</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="colophon">
+      解説 31 · Tokushima · 2026.12.26 · <a href="/">デジタルドア</a> · <a href="/#about">このサイトについて</a> · <a href="/privacy/">プライバシーポリシー</a> · <a href="/license/">ライセンス</a> · <a href="/feed.xml">RSS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+    </div>
+  </footer>
+
+
+<script>
+  // 広い画面ではサイドバー目次を常時展開する(狭い画面では折りたたみに戻す)
+  (function () {
+    var toc = document.querySelector(".series-toc details");
+    if (!toc) return;
+    var mq = window.matchMedia("(min-width: 1200px)");
+    function sync() { toc.open = mq.matches; }
+    sync();
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else mq.addListener(sync);
+  })();
+
+  // Mermaid loads only on pages that contain a .mermaid block.
+  // Self-hosted (no third-party CDN dependency); SRI verified.
+  if (document.querySelector(".mermaid")) {
+    const s = document.createElement("script");
+    s.src = "/js/vendor/mermaid-11.14.0.min.js";
+    s.integrity = "sha384-1CMXl090wj8Dd6YfnzSQUOgWbE6suWCaenYG7pox5AX7apTpY3PmJMeS2oPql4Gk";
+    s.crossOrigin = "anonymous";
+    s.onload = () => {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      mermaid.initialize({ startOnLoad: false, theme: prefersDark ? "dark" : "default" });
+      mermaid.run();
+    };
+    document.head.appendChild(s);
+  }
+</script>
+
+
+</body>
+</html>

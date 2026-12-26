@@ -74,3 +74,12 @@ def test_uneven_cells_padded_with_warning(tmp_path, capsys):
     err = capsys.readouterr().err.strip().splitlines()
     assert len(err) == 1
     assert "001-x/ja.adoc" in err[0] and "1 番目の表" in err[0]
+
+
+def test_cols_line_before_a_table_does_not_show_on_the_page():
+    """表の直前の [cols=...] は、頁に文字のまま出ない。表の外と、コードの中の物は残す。"""
+    text = '前の文。\n\n[cols="2,4"]\n|===\n| 物 | 所\n\n| 錠\n| 扉\n|===\n'
+    out = normalize_adoc_tables(text)
+    assert "[cols=" not in out and "前の文。" in out and "| 錠 | 扉" in out
+    listing = '----\n[cols="2,4"]\n|===\n| 物\n|===\n----\n'
+    assert normalize_adoc_tables(listing) == listing
