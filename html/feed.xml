@@ -4,7 +4,7 @@
 <link>https://door.aiseed.dev/</link>
 <description>扉と鍵の話を、層に分けて書く</description>
 <language>ja</language>
-<lastBuildDate>Sat, 26 Dec 2026 08:57:51 +0900</lastBuildDate>
+<lastBuildDate>Sat, 26 Dec 2026 15:14:31 +0900</lastBuildDate>
 <item>
 <title>民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する</title>
 <link>https://door.aiseed.dev/guide/minpaku-and-vacant-house-keys/</link>
@@ -12,6 +12,14 @@
 <category>解説</category>
 <pubDate>Sat, 26 Dec 2026 00:00:00 +0900</pubDate>
 <description>民泊や空き家の鍵を、離れた所からスマートフォンで管理する方法を、初めての方に向けて順番に説明します。後付けの電子錠で、使う人ごとに期限つきの鍵を出し、終わったら止め、いつ誰の鍵で開いたかを残します。ネットワークが切れた時に止めた鍵がどうなるか、インターネットの無い空き家ではどうするか、電池が切れた時の備えも書きます。</description>
+</item>
+<item>
+<title>疑似の扉を動かして、鍵を出して、止めてみる</title>
+<link>https://door.aiseed.dev/guide/run-the-simulated-door/</link>
+<guid>https://door.aiseed.dev/guide/run-the-simulated-door/</guid>
+<category>解説</category>
+<pubDate>Sat, 26 Dec 2026 00:00:00 +0900</pubDate>
+<description>スマートドアが鍵をどう確かめ、どう開け、どう断るかを、パソコンの中の疑似の扉で試します。扉を立て、自分で鍵を作り、開け、断らせ、止め、記録をわざと書き換えて見つけるまでを、コマンドを順番に打って進めます。最後に、AI と一緒に自分の物を作り始める方法を書きます。</description>
 </item>
 <item>
 <title>守りの検査が、法律と取引の条件になる</title>

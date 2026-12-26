@@ -5745,17 +5745,18 @@ RemoteLOCK の説明では、番号の期間は錠の中の時計で判定する
 
 例えば、山田さんに玄関の鍵を出し、開け、止めて、もう一度開けてみます。日時は、試す日に合わせて替えます。`<鍵の番号>` には、最初の命令が返した番号を入れます。
 
-[source,bash]
-----
+```bash
 digitalkey entrance key issue --subject 山田 --lock 玄関 \
   --start 2026-12-26T00:00 --end 2026-12-27T10:00
 digitalkey entrance key --lock-driver 玄関=dummy open <鍵の番号>
 digitalkey entrance key revoke <鍵の番号> --reason 予定が変わった
 digitalkey entrance key --lock-driver 玄関=dummy open <鍵の番号>
 digitalkey entrance list
-----
+```
 
 最初に開けた時は「成功」、止めた後は「拒否 失効しています」と出ます。期限を過ぎた鍵なら「拒否 期限が切れています」です。最後の命令で、出した事、開けた事、止めた事、断った事が、全部並びます。後から書き換えると分かる形で残しています。
+
+扉の側が鍵をどう確かめているかは、link:/guide/run-the-simulated-door/[疑似の扉を動かして、鍵を出して、止めてみる]で試せます。
 
 == 出典
 
@@ -5773,4 +5774,266 @@ digitalkey entrance list
 * https://support.switch-bot.com/hc/ja/articles/6590978053655[SwitchBot: キーパッドシリーズ製品のさまざまな種類のパスコードとその機能]
 * https://support.switch-bot.com/hc/ja/articles/13280021958423[SwitchBot: パスコードの遠隔追加/削除ができますか]
 * https://support.switch-bot.com/hc/ja/articles/4416734888343[SwitchBot: ロック・施錠解錠履歴の確認と同期]
+endif::[]
+
+// ===== article: 32-run-the-simulated-door =====
+---
+slug: run-the-simulated-door
+number: 32
+date: 2026.12.26
+label: 解説 32
+category.ja: 使い方
+category.en: How-to
+title.ja: 疑似の扉を動かして、鍵を出して、止めてみる
+title.en: Run the simulated door, issue a key, and stop it
+subtitle.ja: 扉も錠も要らない。パソコン一台で、スマートドアの中身を順番に試す
+subtitle.en: No door or lock needed. Try the inside of a smart door on one computer
+description.ja: スマートドアが鍵をどう確かめ、どう開け、どう断るかを、パソコンの中の疑似の扉で試します。扉を立て、自分で鍵を作り、開け、断らせ、止め、記録をわざと書き換えて見つけるまでを、コマンドを順番に打って進めます。最後に、AI と一緒に自分の物を作り始める方法を書きます。
+description.en: Try how a smart door checks a key, opens, and refuses, using a simulated door on your computer. Step by step, you start the door, make a key, open it, see it refuse, stop the key, and tamper with the record to see it caught. The last part is about building something of your own with AI.
+---
+ifdef::lang-ja[]
+= 疑似の扉を動かして、鍵を出して、止めてみる
+
+スマートドアの中で何が起きているかは、文章で読むより、動かした方が早く分かります。このサイトでは、扉のコントローラと同じ判断をする「疑似の扉」を公開しています。扉も電子錠も要りません。パソコン一台で動きます。
+
+この記事では、疑似の扉を立て、鍵を作って開け、その鍵を止め、最後に記録をわざと書き換えてみます。
+
+[.zu]
+疑似の扉で試す
+
+== 用意する物
+
+* Linux か Mac のパソコン。Windows では、WSL(Windows の中で Linux を動かす仕組み)を使います。
+* Python 3.12 以上、`git`、`curl`
+* ターミナルを二つ。一つは扉、もう一つは自分の手元です。
+
+コマンドを打った事が無くても、上から順にコピーすれば進めます。途中で止まったら、出た文をそのまま AI に見せて聞いてください。
+
+== 1. 疑似の扉を入れる
+
+```bash
+git clone https://github.com/aiseed-dev/digitaldoor.git
+cd digitaldoor
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ./controller
+mkdir ~/renshu
+cd ~/renshu
+```
+
+`~/renshu` は練習用のフォルダーです。この後に作る物は、全部この中に入ります。終わったら、フォルダーごと消せます。
+
+== 2. 鍵を出す人になる
+
+鍵を出す人を、発行者と呼びます。初めに、発行者の鍵を作ります。これから作る全部の鍵に、この鍵で署名します。
+
+```bash
+digitaldoor-controller keygen --out hakkousha.key > hakkousha.json
+```
+
+できた物は二つです。`hakkousha.key` は署名に使う秘密の鍵で、これを持つ人が、扉を開ける鍵を出せます。`hakkousha.json` には、扉に教える公開鍵が入っています。
+
+次に、「この発行者が出した鍵なら、玄関を開けてよい」という一覧を作ります。扉は、この一覧にいる人が出した鍵だけを信じます。
+
+```bash
+python3 -c 'import json; k = json.load(open("hakkousha.json")); print(json.dumps({k["issuer"]: {"public_key": k["public_key"], "doors": ["玄関"]}}, ensure_ascii=False))' > trust.json
+```
+
+== 3. 扉を立てる
+
+```bash
+digitaldoor-controller --dir tobira --name 玄関 --trust trust.json serve
+```
+
+これで、玄関の扉が一つ立ちました。このターミナルは、そのままにしておきます。扉の記録は、`tobira` のフォルダーに入ります。
+
+二つ目のターミナルを開き、用意をします。初めの二行は、さっきのフォルダーに入るためです。`digitaldoor` を別の所に置いた時は、その場所に替えます。
+
+```bash
+source ~/digitaldoor/.venv/bin/activate
+cd ~/renshu
+
+kazasu() {
+  echo "{\"credential\": $(cat "$1")}" | curl -s http://127.0.0.1:8797/credential -d @- \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)["result"])'
+}
+
+kiroku() {
+  curl -s http://127.0.0.1:8797/audit | python3 -c '
+import json, sys
+for e in json.load(sys.stdin):
+    print(e["seq"], e["event"], e["result"], e["subject"], e["detail"])'
+}
+```
+
+`kazasu` は鍵を扉にかざす命令、`kiroku` は扉の記録を見る命令です。長いので、ここで名前を付けました。
+
+== 4. 鍵を出して、開ける
+
+山田さんに、玄関の鍵を出します。日付は、試す日が入るように替えてください。
+
+```bash
+digitaldoor-controller issue --key hakkousha.key --id yamada-1 --subject 山田 \
+  --doors 玄関 --from 2026-12-26 --until 2026-12-28 > yamada.json
+kazasu yamada.json
+```
+
+「解錠」と出れば、扉が開きました。`yamada.json` を開くと、鍵の中身が読めます。誰が、どの扉を、いつからいつまで開けてよいか。その文と、発行者の署名。鍵は、これだけです。
+
+記録も見ます。
+
+```bash
+kiroku
+```
+
+山田さんの鍵が通った事と、錠を開けた事が並びます。5 秒たってからもう一度見ると、「施錠 成功 自動施錠」が増えています。扉が自分で閉めました。
+
+== 5. 断らせてみる
+
+開かない鍵を、四つ作ります。どうして断られるかを、先に考えてから試すと面白いです。
+
+一つ目は、期限が過ぎた鍵です。
+
+```bash
+digitaldoor-controller issue --key hakkousha.key --id tanaka-1 --subject 田中 \
+  --doors 玄関 --from 2026-12-20 --until 2026-12-21 > tanaka.json
+```
+
+二つ目は、玄関ではなく、勝手口の鍵です。
+
+```bash
+digitaldoor-controller issue --key hakkousha.key --id sato-1 --subject 佐藤 \
+  --doors 勝手口 --from 2026-12-26 --until 2026-12-28 > sato.json
+```
+
+三つ目は、山田さんの鍵の名前を、鈴木に書き換えた物です。
+
+```bash
+sed 's/山田/鈴木/' yamada.json > nise.json
+```
+
+四つ目は、知らない人が、自分で発行者の鍵を作って出した鍵です。
+
+```bash
+digitaldoor-controller keygen --out dareka.key > dareka-k.json
+digitaldoor-controller issue --key dareka.key --id dareka-1 --subject だれか \
+  --doors 玄関 --from 2026-12-26 --until 2026-12-28 > dareka.json
+```
+
+全部かざして、記録を見ます。
+
+```bash
+for k in tanaka sato nise dareka; do kazasu $k.json; done
+kiroku
+```
+
+四つとも「拒否」です。理由は、記録に書いてあります。
+
+|===
+| 鍵 | 記録に出る理由 | 扉が見た所
+
+| 田中さん | 期限の外 | 扉の時計と、鍵の期限
+| 佐藤さん | 範囲の外 | この扉の名前が、鍵に無い
+| 鈴木さん | 署名が合わない | 中身が、署名した時と違う
+| だれか | 知らない発行者 | 一覧にいない人が出した
+|===
+
+扉は、どこにも問い合わせていません。手元の一覧と時計だけで決めています。だから、ネットワークが切れていても、正しい鍵で開き、違う鍵は断れます。
+
+== 6. 鍵を止める
+
+山田さんの予定が変わりました。鍵を止めます。発行者が、止めた鍵の一覧を作って署名します。
+
+```bash
+digitaldoor-controller revocation --key hakkousha.key --generation 1 \
+  --ids yamada-1 > shikkou.json
+kazasu yamada.json
+```
+
+まだ「解錠」と出ます。止めると決めて一覧も作ったのに、扉が開きました。一覧が、扉に届いていないからです。
+
+扉に届けて、もう一度かざします。
+
+```bash
+echo "{\"list\": $(cat shikkou.json)}" | curl -s http://127.0.0.1:8797/revocation -d @-
+kazasu yamada.json
+```
+
+今度は「拒否」です。記録の理由は「失効済み」になります。
+
+この差が、スマートドアの一番難しい所です。手元で止めた事と、扉で止まった事は、同じではありません。ネットワークが切れていれば、届くまで開き続けます。確実に止まるのは、期限が来た時です。だから鍵は、初めから期間を短くして出します。
+
+== 7. 火災の信号を入れる
+
+```bash
+curl -s http://127.0.0.1:8797/event -d '{"fire": true}'
+curl -s http://127.0.0.1:8797/event -d '{"fire": false}'
+kiroku
+```
+
+火災の信号が入ると、鍵をかざさなくても錠が開きます。これは、疑似の扉の決まりです。信号で錠を開けるかどうかは、建物と扉の使い方で変わります。
+
+== 8. 記録を書き換えてみる
+
+扉のターミナルで Ctrl+C を押して、扉を止めます。長い文が出ますが、止まっただけです。
+
+記録が正しい事を、先に確かめます。
+
+```bash
+digitaldoor-controller --dir tobira verify
+```
+
+「正常」と、記録の件数が出ます。では、断られた田中さんの名前を、鈴木に書き換えます。
+
+```bash
+cp tobira/audit.jsonl moto.jsonl
+sed 's/田中/鈴木/' moto.jsonl > tobira/audit.jsonl
+digitaldoor-controller --dir tobira verify
+```
+
+「異常」「内容が変わっています」と出ます。記録の一件ずつに署名があり、前の記録ともつながっているので、途中を直すと分かります。
+
+次は、書き換えるのでなく、最後の一件を消してみます。
+
+```bash
+sed '$d' moto.jsonl > tobira/audit.jsonl
+digitaldoor-controller --dir tobira verify
+cp moto.jsonl tobira/audit.jsonl
+```
+
+これは「正常」と出ます。後ろから消された事は、残った記録だけを見ても分かりません。だから、記録は扉の中だけに置かず、起きるたびに外へも出しておきます。疑似の扉では、`serve --box <フォルダー>` で出せます。
+
+守る仕組みは、破ってみると、どこまで守れて、どこからは守れないかが分かります。
+
+== 自分の物を作る
+
+ここまでで、鍵を出す、確かめる、止める、記録する、が一通り動きました。疑似の扉は、決まった形で受け答えをするので、自分で作った物をつなげます。
+
+* 鍵を並べて、選んでかざすスマートフォンの画面
+* 誰にどの鍵を出しているかの台帳。止めた鍵の一覧も、ここから作る
+* 記録を読んで、いつもと違う時刻に開いたら知らせる道具
+
+コードは AI に書いてもらえます。扉を立てたまま、ふだん使っている AI に、例えばこう頼みます。
+
+```text
+https://github.com/aiseed-dev/digitaldoor の SKILL.md を読んでください。
+手元で疑似の扉が http://127.0.0.1:8797 で動いています。
+受け答えの形は http://127.0.0.1:8797/openapi.json にあります。
+家族の鍵の台帳を作りたいです。誰に出しているかを一覧で見て、
+その場で止められるようにします。作る前に、分からない事を聞いてください。
+```
+
+AI がコードを書いても、人がする事は残ります。
+
+* *何を作るかを決める。* 何を持たないかも決めます。台帳に、電話番号や住所は要りますか。
+* *出来た物を確かめる。* この記事の 5 と 6 と 8 でした事を、自分の物でもします。期限が過ぎた鍵、書き換えた鍵、止めた鍵。わざと壊して、断るかを見ます。
+* *出した後に見張り、直す。* 記録を読み、おかしい所を見つけて直します。
+
+本物の扉では、疑似の扉をそのまま使いません。火災と停電の時の動きや、鍵のしまい方に、別の決まりがあります。何が要るかは link:https://github.com/aiseed-dev/digitaldoor/blob/main/docs/扉コントローラ仕様書.md[扉コントローラ仕様書]に書いています。
+
+作ってみて、困った事やおかしい所があれば、link:https://github.com/aiseed-dev/digitaldoor/issues[Issues] で教えてください。
+
+== 確かめた環境
+
+2026年12月26日に、公開しているコードを新しく入れて、この記事のコマンドを Debian 13 と Python 3.13 で動かしました。Mac と WSL では、まだ動かしていません。
 endif::[]

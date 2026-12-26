@@ -436,15 +436,15 @@ article img { max-width: 100%; height: auto; display: block; margin: 32px auto; 
 <h2>パソコンで、流れを試す</h2>
 <p>このサイトでは、鍵を出し、止め、記録する道具も公開しています。錠を買う前でも、疑似の錠で流れを試せます。コマンドを打つのに慣れた方に向いています。入れ方は <a href="https://github.com/aiseed-dev/digitaldoor/blob/main/docs/使い方.md">使い方</a>の初めにあります。</p>
 <p>例えば、山田さんに玄関の鍵を出し、開け、止めて、もう一度開けてみます。日時は、試す日に合わせて替えます。<code>&lt;鍵の番号&gt;</code> には、最初の命令が返した番号を入れます。</p>
-<p>[source,bash]</p>
-<pre><code>digitalkey entrance key issue --subject 山田 --lock 玄関 \
---start 2026-12-26T00:00 --end 2026-12-27T10:00
+<pre><code class="language-bash">digitalkey entrance key issue --subject 山田 --lock 玄関 \
+  --start 2026-12-26T00:00 --end 2026-12-27T10:00
 digitalkey entrance key --lock-driver 玄関=dummy open &lt;鍵の番号&gt;
 digitalkey entrance key revoke &lt;鍵の番号&gt; --reason 予定が変わった
 digitalkey entrance key --lock-driver 玄関=dummy open &lt;鍵の番号&gt;
 digitalkey entrance list
 </code></pre>
 <p>最初に開けた時は「成功」、止めた後は「拒否 失効しています」と出ます。期限を過ぎた鍵なら「拒否 期限が切れています」です。最後の命令で、出した事、開けた事、止めた事、断った事が、全部並びます。後から書き換えると分かる形で残しています。</p>
+<p>扉の側が鍵をどう確かめているかは、<a href="/guide/run-the-simulated-door/">疑似の扉を動かして、鍵を出して、止めてみる</a>で試せます。</p>
 <h2>出典</h2>
 <p>すべて 2026年12月26日に、頁を開いて確かめました。製品のはたらきは、会社の説明です。機種やバージョンで違う事があるので、買う前に会社の頁で確かめてください。</p>
 <p><strong>役所が発表した物</strong></p>
@@ -466,7 +466,7 @@ digitalkey entrance list
   <!-- CHAPTER NAV(前後の記事) -->
   <nav class="chapter-nav">
   <a href="/guide/product-liability-and-paid-software/" rel="prev">&larr; 前: 有料のソフトウェアを売るのは、難しくなる</a>
-  <a href="/guide/">目次 &rarr;</a>
+  <a href="/guide/run-the-simulated-door/" rel="next">次: 疑似の扉を動かして、鍵を出して、止めてみる &rarr;</a>
 </nav>
 
 </div>

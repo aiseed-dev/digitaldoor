@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'">
+
+
+<title>疑似の扉を動かして、鍵を出して、止めてみる — 解説 | デジタルドア</title>
+<meta name="description" content="スマートドアが鍵をどう確かめ、どう開け、どう断るかを、パソコンの中の疑似の扉で試します。扉を立て、自分で鍵を作り、開け、断らせ、止め、記録をわざと書き換えて見つけるまでを、コマンドを順番に打って進めます。最後に、AI と一緒に自分の物を作り始める方法を書きます。">
+<link rel="canonical" href="https://door.aiseed.dev/guide/run-the-simulated-door/">
+<link rel="alternate" hreflang="ja" href="https://door.aiseed.dev/guide/run-the-simulated-door/">
+
+<link rel="alternate" hreflang="x-default" href="https://door.aiseed.dev/guide/run-the-simulated-door/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="デジタルドア">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="疑似の扉を動かして、鍵を出して、止めてみる">
+<meta property="og:description" content="スマートドアが鍵をどう確かめ、どう開け、どう断るかを、パソコンの中の疑似の扉で試します。扉を立て、自分で鍵を作り、開け、断らせ、止め、記録をわざと書き換えて見つけるまでを、コマンドを順番に打って進めます。最後に、AI と一緒に自分の物を作り始める方法を書きます。">
+<meta property="og:url" content="https://door.aiseed.dev/guide/run-the-simulated-door/">
+<meta property="og:image" content="https://door.aiseed.dev/images/og-default.jpg">
+<meta property="article:section" content="解説">
+<meta property="article:published_time" content="2026.12.26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="疑似の扉を動かして、鍵を出して、止めてみる">
+<meta name="twitter:description" content="スマートドアが鍵をどう確かめ、どう開け、どう断るかを、パソコンの中の疑似の扉で試します。扉を立て、自分で鍵を作り、開け、断らせ、止め、記録をわざと書き換えて見つけるまでを、コマンドを順番に打って進めます。最後に、AI と一緒に自分の物を作り始める方法を書きます。">
+<meta name="twitter:image" content="https://door.aiseed.dev/images/og-default.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="alternate" type="application/rss+xml" title="デジタルドア" href="/feed.xml">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+
+<link rel="stylesheet" href="/css/style.css?v=40b96c95">
+<!-- 色、書体、頭の帯、奥付は style.css。ここには記事だけの様式を置く -->
+<style>
+/* 題の帯 */
+.title-band { background: var(--blue); color: #fff; }
+.container, .title-band > div { max-width: calc(var(--max-w) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
+.title-band > div { padding-top: clamp(20px, 4vw, 48px); padding-bottom: clamp(32px, 5vw, 56px); }
+.hero-meta { font-size: 15px; margin: 0 0 14px; }
+.hero-meta a, .hero-byline { color: var(--on-blue); }
+.hero-title { font-size: clamp(29px, 4.6vw, 46px); line-height: 1.3; }
+.hero-subtitle { font-size: 18px; line-height: 1.75; color: var(--on-blue); max-width: 40em; margin: 18px 0 0; }
+.hero-byline { font-size: 15px; margin-top: 22px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.hero-byline a { color: #fff; }
+
+/* 本文 */
+.container { padding-top: 44px; padding-bottom: 72px; }
+article { font-size: 17px; line-height: 1.95; overflow-wrap: anywhere; }
+article > :first-child { margin-top: 0; }
+article p { margin: 0 0 24px; }
+article h2 { font-size: 26px; margin: 68px 0 20px; padding-top: 22px; border-top: 3px solid var(--blue); }
+article h3 { font-size: 20px; margin: 42px 0 12px; }
+article strong { background: linear-gradient(to top, var(--highlight) 38%, transparent 38%); }
+article em { font-style: normal; font-weight: 700; color: var(--accent); }
+article ul { margin: 0 0 24px; }
+article li { margin: 8px 0; }
+
+/* 番号の付いた並び */
+article ol { list-style: none; margin: 28px 0; padding: 0; counter-reset: item; }
+article ol > li { counter-increment: item; position: relative; margin: 0; padding: 14px 0 14px 46px; border-top: 1px solid var(--rule); }
+article ol > li::before {
+  content: counter(item); position: absolute; left: 0; top: 17px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; line-height: 28px; text-align: center;
+}
+
+/* 表 */
+article table { width: 100%; border-collapse: collapse; margin: 30px 0; font-size: 15px; line-height: 1.7; }
+article th, article td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+article thead th { background: var(--blue); color: #fff; border: 0; }
+article tbody td:first-child { font-weight: 700; min-width: 7.5em; word-break: auto-phrase; }
+
+/* 引用、囲み、コード、図 */
+blockquote, .chain-diagram, .highlight-box, .quote-block { margin: 32px 0; padding: 22px 26px; background: var(--paper-deep); }
+blockquote p:last-child, .highlight-box p:last-child, .quote-block p:last-child { margin-bottom: 0; }
+.chain-diagram { font-size: 15px; line-height: 2.2; }
+.chain-diagram .arrow { color: var(--accent); font-weight: 700; margin: 0 0.3em; }
+article pre { margin: 32px 0; overflow-wrap: normal; }
+article pre code { white-space: pre; }
+article hr { margin: 56px 0; }
+article img { max-width: 100%; height: auto; display: block; margin: 32px auto; }
+.mermaid { text-align: center; margin: 40px 0; background: var(--paper-deep); padding: 24px 16px; overflow-x: auto; }
+.mermaid svg { max-width: 100%; height: auto; }
+
+/* 関連の記事、全章の一覧、前後の記事 */
+.related-links { margin-top: 64px; }
+.related-links h3 { font-size: 18px; }
+.related-links ul { list-style: none; margin: 0; padding: 0; }
+.related-links li { margin: 0; border-top: 1px solid var(--rule); }
+.related-links a { display: flex; gap: 16px; align-items: baseline; padding: 11px 0; }
+.related-links .related-tag { flex: none; font-size: 14px; color: var(--whisper); }
+.series-toc { margin: 0 0 40px; }
+.series-toc summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.series-toc ol { list-style: none; margin: 0; padding: 0; }
+.series-toc li { margin: 0; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.6; }
+.series-toc li a, .series-toc li.current { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; }
+.series-toc li a { flex: 1; color: var(--ink); text-decoration: none; }
+.series-toc li a:hover .toc-title { color: var(--accent); text-decoration: underline; }
+.series-toc .toc-num { flex: none; min-width: 4em; font-size: 14px; color: var(--whisper); }
+.series-toc li.current .toc-title { font-weight: 700; }
+.chapter-nav { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 32px; }
+
+/* 奥付 */
+.footer-nav { display: grid; grid-template-columns: 3fr 5fr; gap: 28px 48px; }
+.footer-col h4 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+.footer-col ul { list-style: none; margin: 0; padding: 0; }
+.footer-col li { margin: 0; }
+.footer-col li a { display: inline-block; padding: 4px 0; font-size: 15px; text-decoration: none; }
+.footer-col li a:hover { text-decoration: underline; }
+.footer-col:last-child ul { columns: 2; }
+.site-footer { padding-top: 40px; }
+.colophon { margin-top: 30px; padding-top: 18px; border-top: 1px solid #4a7199; }
+
+@media (max-width: 760px) {
+  article table { display: block; overflow-x: auto; }
+  article th, article td { min-width: 8.5em; padding: 10px 11px; }
+  article h2 { font-size: 23px; margin-top: 52px; }
+  .container { padding-top: 32px; }
+  .footer-nav { grid-template-columns: 1fr; }
+}
+
+/* 広い画面では、全章の一覧を左に常に開いて置く */
+@media (min-width: 1200px) {
+  .has-toc .container, .has-toc .title-band > div { max-width: calc(1180px + 2 * var(--side)); }
+  .has-toc .container { display: grid; grid-template-columns: 280px minmax(0, 820px); column-gap: 64px; }
+  .has-toc .series-toc { grid-column: 1; grid-row: 1 / span 2; }
+  .has-toc .series-toc details { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 12px; }
+  .has-toc .series-toc summary { pointer-events: none; list-style: none; }
+  .has-toc article, .has-toc .chapter-nav { grid-column: 2; }
+}
+</style>
+
+</head>
+
+<body>
+
+<header class="site-header">
+  <a href="/" class="brand">デジタルドア</a>
+  <nav><a href="/guide/">解説</a><a href="/3d/">立体図</a><a href="/check/">始め方</a><a href="/manual/">マニュアル</a><a href="/news/">ニュース</a><a href="/blog/">ブログ</a><a href="/consult/">相談と教室</a></nav>
+</header>
+
+<!-- 題の帯 -->
+<div class="title-band"><div>
+  <p class="hero-meta"><a href="/guide/">解説 № 32 · 2026</a></p>
+  <h1 class="hero-title">疑似の扉を動かして、鍵を出して、止めてみる</h1>
+  <p class="hero-subtitle">扉も錠も要らない。パソコン一台で、スマートドアの中身を順番に試す</p>
+  <div class="hero-byline">
+    <span>2026.12.26</span>
+    
+  </div>
+</div></div>
+
+<div class="container">
+
+  <!-- SERIES TOC(全章一覧・現在の章をハイライト) -->
+  
+
+  <!-- ARTICLE BODY -->
+  <article>
+    <p>スマートドアの中で何が起きているかは、文章で読むより、動かした方が早く分かります。このサイトでは、扉のコントローラと同じ判断をする「疑似の扉」を公開しています。扉も電子錠も要りません。パソコン一台で動きます。</p>
+<p>この記事では、疑似の扉を立て、鍵を作って開け、その鍵を止め、最後に記録をわざと書き換えてみます。</p>
+<figure class="zu" aria-label="図 疑似の扉で試す">
+<div class="zu-in">
+<div class="flow">
+<div class="n on"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21.5c0-4.5 3.5-7.5 8-7.5s8 3 8 7.5"/></svg><b>鍵を出す人(自分)</b><small>発行者の鍵で署名する</small></div>
+<i class="ya long">鍵を<br>作る</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5"/><path d="M12 12h9.5M18 12v3.5M21.5 12v2.5"/></svg><b>山田さんの鍵</b><small>誰が、どの扉を、いつからいつまで</small></div>
+<i class="ya long">扉に<br>かざす</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 6V2.5M15 6V2.5M9 21.5V18M15 21.5V18M6 9H2.5M6 15H2.5M21.5 9H18M21.5 15H18"/><path d="m9.5 12 2 2 3-3.5"/></svg><b>疑似の扉</b><small>自分で確かめて、開けるかを決める</small></div>
+<i class="ya long">起きた事を<br>書く</i>
+<div class="n"><svg class="e" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.1M4 12h.1M4 18h.1"/></svg><b>記録</b><small>書き換えると分かる</small></div>
+</div>
+</div>
+<figcaption>四つとも、一台のパソコンの中で動きます。ネットワークの向こうのサーバーは使いません。</figcaption>
+</figure>
+<h2>用意する物</h2>
+<ul>
+<li>Linux か Mac のパソコン。Windows では、WSL(Windows の中で Linux を動かす仕組み)を使います。</li>
+<li>Python 3.12 以上、<code>git</code>、<code>curl</code></li>
+<li>ターミナルを二つ。一つは扉、もう一つは自分の手元です。</li>
+</ul>
+<p>コマンドを打った事が無くても、上から順にコピーすれば進めます。途中で止まったら、出た文をそのまま AI に見せて聞いてください。</p>
+<h2>1. 疑似の扉を入れる</h2>
+<pre><code class="language-bash">git clone https://github.com/aiseed-dev/digitaldoor.git
+cd digitaldoor
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ./controller
+mkdir ~/renshu
+cd ~/renshu
+</code></pre>
+<p><code>~/renshu</code> は練習用のフォルダーです。この後に作る物は、全部この中に入ります。終わったら、フォルダーごと消せます。</p>
+<h2>2. 鍵を出す人になる</h2>
+<p>鍵を出す人を、発行者と呼びます。初めに、発行者の鍵を作ります。これから作る全部の鍵に、この鍵で署名します。</p>
+<pre><code class="language-bash">digitaldoor-controller keygen --out hakkousha.key &gt; hakkousha.json
+</code></pre>
+<p>できた物は二つです。<code>hakkousha.key</code> は署名に使う秘密の鍵で、これを持つ人が、扉を開ける鍵を出せます。<code>hakkousha.json</code> には、扉に教える公開鍵が入っています。</p>
+<p>次に、「この発行者が出した鍵なら、玄関を開けてよい」という一覧を作ります。扉は、この一覧にいる人が出した鍵だけを信じます。</p>
+<pre><code class="language-bash">python3 -c 'import json; k = json.load(open(&quot;hakkousha.json&quot;)); print(json.dumps({k[&quot;issuer&quot;]: {&quot;public_key&quot;: k[&quot;public_key&quot;], &quot;doors&quot;: [&quot;玄関&quot;]}}, ensure_ascii=False))' &gt; trust.json
+</code></pre>
+<h2>3. 扉を立てる</h2>
+<pre><code class="language-bash">digitaldoor-controller --dir tobira --name 玄関 --trust trust.json serve
+</code></pre>
+<p>これで、玄関の扉が一つ立ちました。このターミナルは、そのままにしておきます。扉の記録は、<code>tobira</code> のフォルダーに入ります。</p>
+<p>二つ目のターミナルを開き、用意をします。初めの二行は、さっきのフォルダーに入るためです。<code>digitaldoor</code> を別の所に置いた時は、その場所に替えます。</p>
+<pre><code class="language-bash">source ~/digitaldoor/.venv/bin/activate
+cd ~/renshu
+
+kazasu() {
+  echo &quot;{\&quot;credential\&quot;: $(cat &quot;$1&quot;)}&quot; | curl -s http://127.0.0.1:8797/credential -d @- \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)[&quot;result&quot;])'
+}
+
+kiroku() {
+  curl -s http://127.0.0.1:8797/audit | python3 -c '
+import json, sys
+for e in json.load(sys.stdin):
+    print(e[&quot;seq&quot;], e[&quot;event&quot;], e[&quot;result&quot;], e[&quot;subject&quot;], e[&quot;detail&quot;])'
+}
+</code></pre>
+<p><code>kazasu</code> は鍵を扉にかざす命令、<code>kiroku</code> は扉の記録を見る命令です。長いので、ここで名前を付けました。</p>
+<h2>4. 鍵を出して、開ける</h2>
+<p>山田さんに、玄関の鍵を出します。日付は、試す日が入るように替えてください。</p>
+<pre><code class="language-bash">digitaldoor-controller issue --key hakkousha.key --id yamada-1 --subject 山田 \
+  --doors 玄関 --from 2026-12-26 --until 2026-12-28 &gt; yamada.json
+kazasu yamada.json
+</code></pre>
+<p>「解錠」と出れば、扉が開きました。<code>yamada.json</code> を開くと、鍵の中身が読めます。誰が、どの扉を、いつからいつまで開けてよいか。その文と、発行者の署名。鍵は、これだけです。</p>
+<p>記録も見ます。</p>
+<pre><code class="language-bash">kiroku
+</code></pre>
+<p>山田さんの鍵が通った事と、錠を開けた事が並びます。5 秒たってからもう一度見ると、「施錠 成功 自動施錠」が増えています。扉が自分で閉めました。</p>
+<h2>5. 断らせてみる</h2>
+<p>開かない鍵を、四つ作ります。どうして断られるかを、先に考えてから試すと面白いです。</p>
+<p>一つ目は、期限が過ぎた鍵です。</p>
+<pre><code class="language-bash">digitaldoor-controller issue --key hakkousha.key --id tanaka-1 --subject 田中 \
+  --doors 玄関 --from 2026-12-20 --until 2026-12-21 &gt; tanaka.json
+</code></pre>
+<p>二つ目は、玄関ではなく、勝手口の鍵です。</p>
+<pre><code class="language-bash">digitaldoor-controller issue --key hakkousha.key --id sato-1 --subject 佐藤 \
+  --doors 勝手口 --from 2026-12-26 --until 2026-12-28 &gt; sato.json
+</code></pre>
+<p>三つ目は、山田さんの鍵の名前を、鈴木に書き換えた物です。</p>
+<pre><code class="language-bash">sed 's/山田/鈴木/' yamada.json &gt; nise.json
+</code></pre>
+<p>四つ目は、知らない人が、自分で発行者の鍵を作って出した鍵です。</p>
+<pre><code class="language-bash">digitaldoor-controller keygen --out dareka.key &gt; dareka-k.json
+digitaldoor-controller issue --key dareka.key --id dareka-1 --subject だれか \
+  --doors 玄関 --from 2026-12-26 --until 2026-12-28 &gt; dareka.json
+</code></pre>
+<p>全部かざして、記録を見ます。</p>
+<pre><code class="language-bash">for k in tanaka sato nise dareka; do kazasu $k.json; done
+kiroku
+</code></pre>
+<p>四つとも「拒否」です。理由は、記録に書いてあります。</p>
+<table class="comparison-table fade-in">
+<thead>
+<tr>
+<th>鍵</th>
+<th>記録に出る理由</th>
+<th>扉が見た所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>田中さん</td>
+<td>期限の外</td>
+<td>扉の時計と、鍵の期限</td>
+</tr>
+<tr>
+<td>佐藤さん</td>
+<td>範囲の外</td>
+<td>この扉の名前が、鍵に無い</td>
+</tr>
+<tr>
+<td>鈴木さん</td>
+<td>署名が合わない</td>
+<td>中身が、署名した時と違う</td>
+</tr>
+<tr>
+<td>だれか</td>
+<td>知らない発行者</td>
+<td>一覧にいない人が出した</td>
+</tr>
+</tbody>
+</table>
+<p>扉は、どこにも問い合わせていません。手元の一覧と時計だけで決めています。だから、ネットワークが切れていても、正しい鍵で開き、違う鍵は断れます。</p>
+<h2>6. 鍵を止める</h2>
+<p>山田さんの予定が変わりました。鍵を止めます。発行者が、止めた鍵の一覧を作って署名します。</p>
+<pre><code class="language-bash">digitaldoor-controller revocation --key hakkousha.key --generation 1 \
+  --ids yamada-1 &gt; shikkou.json
+kazasu yamada.json
+</code></pre>
+<p>まだ「解錠」と出ます。止めると決めて一覧も作ったのに、扉が開きました。一覧が、扉に届いていないからです。</p>
+<p>扉に届けて、もう一度かざします。</p>
+<pre><code class="language-bash">echo &quot;{\&quot;list\&quot;: $(cat shikkou.json)}&quot; | curl -s http://127.0.0.1:8797/revocation -d @-
+kazasu yamada.json
+</code></pre>
+<p>今度は「拒否」です。記録の理由は「失効済み」になります。</p>
+<p>この差が、スマートドアの一番難しい所です。手元で止めた事と、扉で止まった事は、同じではありません。ネットワークが切れていれば、届くまで開き続けます。確実に止まるのは、期限が来た時です。だから鍵は、初めから期間を短くして出します。</p>
+<h2>7. 火災の信号を入れる</h2>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8797/event -d '{&quot;fire&quot;: true}'
+curl -s http://127.0.0.1:8797/event -d '{&quot;fire&quot;: false}'
+kiroku
+</code></pre>
+<p>火災の信号が入ると、鍵をかざさなくても錠が開きます。これは、疑似の扉の決まりです。信号で錠を開けるかどうかは、建物と扉の使い方で変わります。</p>
+<h2>8. 記録を書き換えてみる</h2>
+<p>扉のターミナルで Ctrl+C を押して、扉を止めます。長い文が出ますが、止まっただけです。</p>
+<p>記録が正しい事を、先に確かめます。</p>
+<pre><code class="language-bash">digitaldoor-controller --dir tobira verify
+</code></pre>
+<p>「正常」と、記録の件数が出ます。では、断られた田中さんの名前を、鈴木に書き換えます。</p>
+<pre><code class="language-bash">cp tobira/audit.jsonl moto.jsonl
+sed 's/田中/鈴木/' moto.jsonl &gt; tobira/audit.jsonl
+digitaldoor-controller --dir tobira verify
+</code></pre>
+<p>「異常」「内容が変わっています」と出ます。記録の一件ずつに署名があり、前の記録ともつながっているので、途中を直すと分かります。</p>
+<p>次は、書き換えるのでなく、最後の一件を消してみます。</p>
+<pre><code class="language-bash">sed '$d' moto.jsonl &gt; tobira/audit.jsonl
+digitaldoor-controller --dir tobira verify
+cp moto.jsonl tobira/audit.jsonl
+</code></pre>
+<p>これは「正常」と出ます。後ろから消された事は、残った記録だけを見ても分かりません。だから、記録は扉の中だけに置かず、起きるたびに外へも出しておきます。疑似の扉では、<code>serve --box &lt;フォルダー&gt;</code> で出せます。</p>
+<p>守る仕組みは、破ってみると、どこまで守れて、どこからは守れないかが分かります。</p>
+<h2>自分の物を作る</h2>
+<p>ここまでで、鍵を出す、確かめる、止める、記録する、が一通り動きました。疑似の扉は、決まった形で受け答えをするので、自分で作った物をつなげます。</p>
+<ul>
+<li>鍵を並べて、選んでかざすスマートフォンの画面</li>
+<li>誰にどの鍵を出しているかの台帳。止めた鍵の一覧も、ここから作る</li>
+<li>記録を読んで、いつもと違う時刻に開いたら知らせる道具</li>
+</ul>
+<p>コードは AI に書いてもらえます。扉を立てたまま、ふだん使っている AI に、例えばこう頼みます。</p>
+<pre><code class="language-text">https://github.com/aiseed-dev/digitaldoor の SKILL.md を読んでください。
+手元で疑似の扉が http://127.0.0.1:8797 で動いています。
+受け答えの形は http://127.0.0.1:8797/openapi.json にあります。
+家族の鍵の台帳を作りたいです。誰に出しているかを一覧で見て、
+その場で止められるようにします。作る前に、分からない事を聞いてください。
+</code></pre>
+<p>AI がコードを書いても、人がする事は残ります。</p>
+<ul>
+<li><strong>何を作るかを決める。</strong> 何を持たないかも決めます。台帳に、電話番号や住所は要りますか。</li>
+<li><strong>出来た物を確かめる。</strong> この記事の 5 と 6 と 8 でした事を、自分の物でもします。期限が過ぎた鍵、書き換えた鍵、止めた鍵。わざと壊して、断るかを見ます。</li>
+<li><strong>出した後に見張り、直す。</strong> 記録を読み、おかしい所を見つけて直します。</li>
+</ul>
+<p>本物の扉では、疑似の扉をそのまま使いません。火災と停電の時の動きや、鍵のしまい方に、別の決まりがあります。何が要るかは <a href="https://github.com/aiseed-dev/digitaldoor/blob/main/docs/扉コントローラ仕様書.md">扉コントローラ仕様書</a>に書いています。</p>
+<p>作ってみて、困った事やおかしい所があれば、<a href="https://github.com/aiseed-dev/digitaldoor/issues">Issues</a> で教えてください。</p>
+<h2>確かめた環境</h2>
+<p>2026年12月26日に、公開しているコードを新しく入れて、この記事のコマンドを Debian 13 と Python 3.13 で動かしました。Mac と WSL では、まだ動かしていません。</p>
+
+  </article>
+
+  <!-- CHAPTER NAV(前後の記事) -->
+  <nav class="chapter-nav">
+  <a href="/guide/minpaku-and-vacant-house-keys/" rel="prev">&larr; 前: 民泊や空き家の鍵を、スマートフォンで出して、止めて、記録する</a>
+  <a href="/guide/">目次 &rarr;</a>
+</nav>
+
+</div>
+
+  <!-- FOOTER(サイト内メニュー+奥付) -->
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="サイト内リンク">
+      <div class="footer-col">
+        <h4>解説</h4>
+        <ul>
+          <li><a href="/guide/matter/">Matterとは何か</a></li>
+          <li><a href="/guide/aliro/">Aliroとは何か</a></li>
+          <li><a href="/guide/what-a-smart-door-needs/">スマートドアに求められる条件</a></li>
+          <li><a href="/guide/layers/">玄関まわりの技術の層</a></li>
+          <li><a href="/guide/open-specification/">仕様と参照実装の公開</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>サイト</h4>
+        <ul>
+          <li><a href="/guide/">解説</a></li>
+          <li><a href="/3d/">立体図</a></li>
+          <li><a href="/check/">始め方</a></li>
+          <li><a href="/manual/">マニュアル</a></li>
+          <li><a href="/news/">ニュース</a></li>
+          <li><a href="/blog/">ブログ</a></li>
+          <li><a href="/consult/">相談と教室</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="colophon">
+      解説 32 · Tokushima · 2026.12.26 · <a href="/">デジタルドア</a> · <a href="/#about">このサイトについて</a> · <a href="/privacy/">プライバシーポリシー</a> · <a href="/license/">ライセンス</a> · <a href="/feed.xml">RSS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+    </div>
+  </footer>
+
+
+<script>
+  // 広い画面ではサイドバー目次を常時展開する(狭い画面では折りたたみに戻す)
+  (function () {
+    var toc = document.querySelector(".series-toc details");
+    if (!toc) return;
+    var mq = window.matchMedia("(min-width: 1200px)");
+    function sync() { toc.open = mq.matches; }
+    sync();
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else mq.addListener(sync);
+  })();
+
+  // Mermaid loads only on pages that contain a .mermaid block.
+  // Self-hosted (no third-party CDN dependency); SRI verified.
+  if (document.querySelector(".mermaid")) {
+    const s = document.createElement("script");
+    s.src = "/js/vendor/mermaid-11.14.0.min.js";
+    s.integrity = "sha384-1CMXl090wj8Dd6YfnzSQUOgWbE6suWCaenYG7pox5AX7apTpY3PmJMeS2oPql4Gk";
+    s.crossOrigin = "anonymous";
+    s.onload = () => {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      mermaid.initialize({ startOnLoad: false, theme: prefersDark ? "dark" : "default" });
+      mermaid.run();
+    };
+    document.head.appendChild(s);
+  }
+</script>
+
+
+</body>
+</html>
