@@ -1,0 +1,14 @@
+/* 撮る時だけの見た目。操作の欄を消し、立体を大きく、字幕を下に置く */
+.app{display:block}.panel,.title,.over.bottom{display:none!important}
+.stage{position:absolute;inset:0 0 112px 0;height:auto}
+.alarm{animation:none!important}
+.lab{font-size:23px;font-weight:700}.lab span{padding:4px 14px;border-width:2px}.lab span{left:18px}.lab.r span{right:18px}.lab.b span{top:38px}
+.lab i{width:10px;height:10px;left:-5px;top:-5px}
+.lab.dim{font-size:20px}.lab.note{font-size:14px;font-weight:500}.lab.note span{padding:0}.lab.dim span{border:0;padding:0}.lab.note.r span{right:10px}
+.over.top{left:auto;right:36px;top:32px}
+.hud{padding:18px 26px;font-size:26px;min-width:330px;border-width:2px}.hud b{font-size:20px}.hud ul{gap:6px}.hud .net{font-size:20px}
+#fuda{position:absolute;left:36px;bottom:28px;font-size:26px;font-weight:700;background:var(--panel);border:2px solid var(--line);border-left:8px solid var(--accent);border-radius:6px;padding:12px 22px}
+#fuda[data-s=ok]{border-left-color:var(--ok)}#fuda[data-s=ng]{border-left-color:var(--stop)}#fuda[data-s=warn]{border-left-color:var(--warn)}
+#jimaku{position:fixed;left:0;right:0;bottom:0;height:112px;background:#0a2645;color:#fff;font-size:45px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#maku{position:fixed;inset:0;background:#0a2645;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+#maku b{font-size:58px;line-height:1.4}#maku span{font-size:36px;color:#bcd6f0}#maku small{font-size:26px;color:#bcd6f0}

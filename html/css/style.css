@@ -115,6 +115,7 @@ main > h1:first-child {
 .zu :is(p, ul, ol, li, h4) { margin: 0; padding: 0; list-style: none; }
 .zu li { border: 0; } .zu li::before { content: none; }
 .zu h4 { font-size: 16px; margin-bottom: 12px; }
+.zu video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0a2645; } .zu summary { cursor: pointer; margin-top: 12px; font-size: 14px; } .zu details p { margin-top: 8px; font-size: 15px; line-height: 1.8; }
 .zu .flow + h4, .zu .vs + h4 { margin-top: 26px; }
 .zu .e { width: 34px; height: 34px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 .zu .note { margin-top: 14px; font-size: 14px; color: var(--whisper); }
