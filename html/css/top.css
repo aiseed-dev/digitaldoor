@@ -66,6 +66,8 @@
 .films video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0a2645; border-radius: 4px; }
 .top .films h3 { font-size: 18px; margin-top: 12px; }
 .top .films p { font-size: 15px; line-height: 1.75; color: var(--whisper); margin-top: 4px; }
+.top h3.more { font-size: 18px; margin-top: 32px; }
+ul.more { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 36px; margin-top: 8px; font-size: 16px; line-height: 1.9; }
 .top .voice { margin-top: 24px; font-size: 14px; color: var(--whisper); }
 
 /* 仕組み */
@@ -138,5 +140,5 @@ a.no:hover { background: var(--door); }
   .path li { border-top: 0; border-left: 5px solid var(--rule); padding: 4px 0 22px 18px; }
   .path li:not(:last-child)::after, .path li:nth-child(3)::after { display: block; right: auto; left: -9px; top: auto; bottom: 4px; transform: rotate(135deg); }
 }
-@media (max-width: 560px) { .doors, .films, .guides, .two { grid-template-columns: 1fr; } .fig { padding: 16px; } }
+@media (max-width: 560px) { .doors, .films, .more, .guides, .two { grid-template-columns: 1fr; } .fig { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .top * { transition: none; } }

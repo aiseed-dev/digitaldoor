@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """サイトの立体図から、声の付いた動画を作る。
 
-    python3 tools/douga/tsukuru.py koe <作業の場所>            声と、文の時刻を作る(VOICEVOX を先に起動しておく)
+    python3 tools/douga/tsukuru.py koe <作業の場所> [id …]     声と、文の時刻を作る(VOICEVOX を先に起動しておく)
     python3 tools/douga/tsukuru.py toru <作業の場所> [id …]    一コマずつ撮る(Google Chrome と Node.js 22 以上)
     python3 tools/douga/tsukuru.py matomeru <作業の場所> [id …] 絵と声を合わせ、html/video/ と articles/zu/ に置く(ffmpeg)
 
 - 台本は daihon.json。字幕と声は同じ文で、声の読みを変える時だけ「読み」を書く。「間」は文の後に待つ秒数、
   「表紙」は再生する前に見せる絵の秒数、「説明」は動画の下に出す文。
+  「記事」は差し込む解説の名前、「ホーム」はトップにも出すか。
 - 扉の形と動きは html/js/door3d.js の物をそのまま使う。台本に合わせた動きは ugoki.js、字の大きさは satsuei.css。
 - 声はこの PC の中の VOICEVOX で作る。文は外へ送らない。声の名前(VOICEVOX:四国めたん)は、終わりの画面と、動画の下に出す。
 - 出来る物: html/video/<id>.mp4(1280×720)、html/video/<id>.jpg(表紙)、articles/zu/<図の名前>.html(記事に差し込む形)。
@@ -49,7 +50,7 @@ def matomeru(work: Path, movies: list[dict]) -> None:
     out.mkdir(exist_ok=True)
     for m in movies:
         total = json.loads((work / f"{m['id']}.json").read_text(encoding="utf-8"))["total"]
-        frames, want = len(list((work / m["id"]).glob("f*.jpg"))), round(total * 30)
+        frames, want = len(list((work / m["id"]).glob("f*.jpg"))), int(total * 30 + 0.5)  # toru.mjs の Math.round と同じ数え方
         if frames != want:
             sys.exit(f"{m['id']}: コマが {frames} 枚です。{want} 枚要ります")
         run = lambda *a: subprocess.run([FFMPEG, "-y", "-loglevel", "error", *a], check=True)  # noqa: E731
@@ -68,7 +69,7 @@ def main() -> None:
     what, work, ids = sys.argv[1], Path(sys.argv[2]).resolve(), sys.argv[3:]
     movies = [m for m in BOOK["動画"] if not ids or m["id"] in ids]
     if what == "koe":
-        subprocess.run([sys.executable, str(HERE / "koe.py"), str(work)], check=True)
+        subprocess.run([sys.executable, str(HERE / "koe.py"), str(work), *ids], check=True)
     else:
         {"toru": toru, "matomeru": matomeru}[what](work, movies)
 

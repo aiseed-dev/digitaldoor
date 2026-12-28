@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process'; import fs from 'node:fs'; import pat
 const HERE = import.meta.dirname, HTML = path.resolve(HERE, '../../html'), FPS = 30;
 const [, , what, id, work, ...rest] = process.argv, cues = JSON.parse(fs.readFileSync(path.join(work, id + '.json'), 'utf8'));
 const out = path.join(work, id + (what === 'stills' ? '-stills' : '')); fs.mkdirSync(out, { recursive: true });
-const NAMES = 'V,M,P,L,RING,o,tween,wait,camTo,setXray,setLink,setNet,setInsideK,setT,hudReset,setRing,setLed,glow,pulse,pathReaderCtrl,pathCtrlHinge,phone,tapPos,issuePos,ctrlPos,doorTo,boltTo,lockCase,issueNode,bizNode,linkIssue,linkBiz';
+const NAMES = 'V,M,P,L,RING,o,tween,wait,camTo,setXray,setLink,setNet,setInsideK,setT,hudReset,setRing,setLed,glow,pulse,pathReaderCtrl,pathCtrlHinge,phone,tapPos,issuePos,ctrlPos,doorTo,boltTo,lockCase,issueNode,bizNode,linkIssue,linkBiz,bizPos,readerPos,world,hinge,ring,bolt,ctrlBox,ledMat,ringMat,box,line,icon,lab,col,hud';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const server = http.createServer((q, s) => {
   const u = decodeURIComponent(q.url.split('?')[0]); let body;

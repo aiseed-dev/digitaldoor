@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """台本(daihon.json)の文を声にし、動画の時刻を決める。
 
-    python3 tools/douga/koe.py <作業の場所>
+    python3 tools/douga/koe.py <作業の場所> [id …]
 
 この PC の中で動く VOICEVOX のエンジン(既定は http://127.0.0.1:50021)に、文を一つずつ渡す。文は外へ送らない。
 声の長さで文の時刻が決まる。「間」は、文の後に足す秒数。
@@ -27,11 +27,11 @@ def post(name, query, data=None):
     return urllib.request.urlopen(req, timeout=120).read()
 
 
-def main(work: Path) -> None:
+def main(work: Path, ids: list[str]) -> None:
     book = json.loads((Path(__file__).parent / "daihon.json").read_text(encoding="utf-8"))
     voice = book["声"]
     work.mkdir(parents=True, exist_ok=True)
-    for m in book["動画"]:
+    for m in [m for m in book["動画"] if not ids or m["id"] in ids]:
         t, cues, pcm = LEAD, [], bytearray()
         for line in m["文"]:
             q = json.loads(post("audio_query", {"text": line.get("読み", line["字幕"]), "speaker": voice["speaker"]}))
@@ -54,4 +54,4 @@ def main(work: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), sys.argv[2:])

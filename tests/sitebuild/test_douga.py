@@ -36,12 +36,23 @@ def test_article_block_matches_the_script(m):
     assert BOOK["声"]["名前"] in out
 
 
-def test_home_shows_every_movie():
-    """ホームに全部の動画があり、声の名前を出している。"""
+def test_home_leads_to_every_movie():
+    """ホームは、台本で「ホーム」とした動画を見せ、ほかの動画は、入っている解説へつなぐ。声の名前を出す。"""
     home = (HTML / "index.html").read_text(encoding="utf-8")
-    assert re.findall(r'src="/video/([a-z]+)\.mp4"', home) == IDS
-    assert home.count("<video ") == home.count('preload="none"') == len(IDS)
+    top = [m["id"] for m in MOVIES if m["ホーム"]]
+    assert re.findall(r'src="/video/([a-z]+)\.mp4"', home) == top
+    assert home.count("<video ") == home.count('preload="none"') == len(top)
+    for m in MOVIES:
+        if not m["ホーム"]:
+            assert any(f'<a href="/guide/{a}/">{escape(m["題"])}</a>' in home for a in m["記事"]), m["題"]
     assert BOOK["声"]["名前"] in home
+
+
+@pytest.mark.parametrize("m", MOVIES, ids=IDS)
+def test_movie_is_in_its_articles(m):
+    """動画は、台本の「記事」に書いた解説の頁に入っている。"""
+    for a in m["記事"]:
+        assert f'src="/video/{m["id"]}.mp4"' in (HTML / "guide" / a / "index.html").read_text(encoding="utf-8")
 
 
 def test_captions_fit_one_line():

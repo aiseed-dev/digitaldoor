@@ -2,7 +2,7 @@
 
 このマニュアルは、ソフトウェアのコードから自動で生成しています。対象は、事業所のサーバーを運用する管理者、受付の担当者、鍵を使う利用者、保守の担当者です。
 
-生成日: 2026-12-27
+生成日: 2026-12-28
 
 ## 事業所サーバー
 
@@ -54,12 +54,12 @@ max_hours = 24
 [[token]]
 name = "管理者"
 role = "管理者"
-token_sha256 = "a5cf8f932200a1ee74cda2fa315bd910a345f35a0df0a7789c85ead1e7820d31"
+token_sha256 = "f8a6092574135bc17cb94b35048eab3051434352ac67246a79d168ef36d4e82b"
 
 [[token]]
 name = "受付"
 role = "受付"
-token_sha256 = "c96e8ee7efea58ba9ec123393b59b57e7d65107de53c3576fb3e909439b12dfb"
+token_sha256 = "4f088f709d6688ca5dc1246ac6fe49a6768ee049dffb1f31bde5172ab7fe60d4"
 ```
 
 ### 役割
